@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36915.13
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SecureHRM", "SecureHRM.csproj", "{81026B86-7BD7-24EA-F98E-FFC51ECA6DCE}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{81026B86-7BD7-24EA-F98E-FFC51ECA6DCE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{81026B86-7BD7-24EA-F98E-FFC51ECA6DCE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{81026B86-7BD7-24EA-F98E-FFC51ECA6DCE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{81026B86-7BD7-24EA-F98E-FFC51ECA6DCE}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {6BDC4F79-C968-4582-8B84-5BFBA1A1C0C3}
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,226 @@
+﻿@model IEnumerable<SecureHRM.Models.Attendance>
+@{
+    ViewData["Title"] = "Trạm Chấm Công";
+    var todayRecord = Model.FirstOrDefault(a => a.Date.Date == DateTime.Today);
+    bool hasCheckIn = todayRecord != null;
+    bool hasCheckOut = todayRecord?.CheckOut != null;
+
+    // Tính toán thống kê nhanh
+    int totalDays = Model.Count();
+    int lateDays = Model.Count(a => a.Status == "Đi muộn");
+    int completedDays = Model.Count(a => a.CheckOut != null);
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+<div class="container-fluid px-4 mt-4 animate__animated animate__fadeIn">
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 d-flex flex-row align-items-center">
+                <div class="rounded-circle me-3 d-flex align-items-center justify-content-center text-primary"
+                     style="width: 64px; height: 64px; background-color: rgba(85, 81, 232, 0.12);">
+                    <i class="bi bi-calendar-check fs-3"></i>
+                </div>
+                <div>
+                    <small class="text-muted fw-bold text-uppercase" style="font-size: 0.7rem; letter-spacing: 0.5px;">Tổng số công</small>
+                    <h4 class="fw-bold m-0 d-flex align-items-baseline gap-1">
+                        @totalDays
+                        <span class="fs-6 fw-normal text-muted">Ngày</span>
+                    </h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 d-flex flex-row align-items-center">
+                <div class="bg-danger bg-opacity-10 p-3 rounded-circle me-3 text-danger">
+                    <i class="bi bi-alarm fs-3"></i>
+                </div>
+                <div>
+                    <small class="text-muted fw-bold text-uppercase">Số lần đi muộn</small>
+                    <h4 class="fw-bold m-0 text-danger">@lateDays <span class="fs-6 text-muted">Lần</span></h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 d-flex flex-row align-items-center">
+                <div class="bg-success bg-opacity-10 p-3 rounded-circle me-3 text-success">
+                    <i class="bi bi-check-all fs-3"></i>
+                </div>
+                <div>
+                    <small class="text-muted fw-bold text-uppercase">Đã hoàn thành</small>
+                    <h4 class="fw-bold m-0">@completedDays <span class="fs-6 text-muted">Ngày</span></h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-5">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100">
+                <div class="card-header bg-dark text-white text-center py-4 border-0" style="background: linear-gradient(135deg, #1e293b 0%, #334155 100%);">
+                    <h5 class="mb-0 text-uppercase fw-bold" style="letter-spacing: 1px;">Xác Thực Thời Gian</h5>
+                    <small class="opacity-75">@DateTime.Now.ToString("dddd, dd/MM/yyyy")</small>
+                </div>
+                <div class="card-body text-center p-5 d-flex flex-column justify-content-center">
+                    <div class="mb-4">
+                        <div class="display-1 fw-bold text-primary" id="digital-clock" style="font-variant-numeric: tabular-nums; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));">00:00:00</div>
+                        <span class="badge bg-light text-muted border px-3 py-2 rounded-pill mt-2">Giờ Hệ Thống Real-time</span>
+                    </div>
+
+                    <div class="p-4 rounded-4 bg-light mb-4 border border-dashed">
+                        @if (!hasCheckIn)
+                        {
+                            <div class="mb-3 text-muted">Chào buổi sáng! Hãy bắt đầu ngày làm việc.</div>
+                            <form method="post" action="/HumanResources/CheckIn">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-primary w-100 py-3 fs-5 fw-bold shadow hover-card">
+                                    <i class="bi bi-fingerprint me-2"></i> BẮT ĐẦU CHECK-IN
+                                </button>
+                            </form>
+                        }
+                        else if (!hasCheckOut)
+                        {
+                            <div class="alert alert-info border-0 bg-primary bg-opacity-10 mb-4 animate__animated animate__pulse animate__infinite">
+                                <i class="bi bi-info-circle-fill me-2"></i>
+                                Bạn đang trong ca làm việc (Vào lúc: <strong>@todayRecord!.CheckIn?.ToString(@"hh\:mm")</strong>)
+                            </div>
+                            <form method="post" action="/HumanResources/CheckOut">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-danger w-100 py-3 fs-5 fw-bold shadow hover-card">
+                                    <i class="bi bi-box-arrow-right me-2"></i> KẾT THÚC CHECK-OUT
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <div class="text-center">
+                                <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex p-3 mb-3">
+                                    <i class="bi bi-check-circle-fill text-success fs-1"></i>
+                                </div>
+                                <h5 class="fw-bold text-success">Ngày làm việc hoàn tất!</h5>
+                                <p class="text-muted small">Dữ liệu đã được mã hóa và lưu vào hệ thống bảo mật.</p>
+                                <div class="d-flex justify-content-around bg-white p-3 rounded-3 border">
+                                    <div class="text-center">
+                                        <small class="text-muted d-block">VÀO</small>
+                                        <span class="fw-bold">@todayRecord!.CheckIn?.ToString(@"hh\:mm")</span>
+                                    </div>
+                                    <div class="vr"></div>
+                                    <div class="text-center">
+                                        <small class="text-muted d-block">RA</small>
+                                        <span class="fw-bold">@todayRecord.CheckOut?.ToString(@"hh\:mm")</span>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            <div class="card border-0 shadow-sm h-100 rounded-4 overflow-hidden">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom px-4">
+                    <h6 class="fw-bold m-0 text-dark"><i class="bi bi-clock-history me-2 text-primary"></i>Lịch Sử Chấm Công Tháng @DateTime.Now.Month</h6>
+                </div>
+                <div class="table-responsive" style="max-height: 500px;">
+                    <table class="table table-hover align-middle mb-0 px-4">
+                        <thead class="bg-light text-secondary small text-uppercase sticky-top">
+                            <tr>
+                                <th class="ps-4 py-3">Ngày</th>
+                                <th>Thời gian</th>
+                                <th>Tổng giờ</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.OrderByDescending(a => a.Date))
+                            {
+                                string duration = "--";
+                                string statusClass = "bg-warning text-dark";
+                                if (item.CheckIn != null && item.CheckOut != null)
+                                {
+                                    var diff = item.CheckOut.Value - item.CheckIn.Value;
+                                    duration = $"{(int)diff.TotalHours}h {diff.Minutes}p";
+                                    statusClass = "bg-success text-white";
+                                }
+                                else if (item.Date.Date < DateTime.Today)
+                                {
+                                    statusClass = "bg-danger text-white";
+                                }
+
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="fw-bold text-dark">@item.Date.ToString("dd/MM")</div>
+                                        <small class="text-muted">@item.Date.ToString("dddd")</small>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <span class="text-primary fw-bold">@item.CheckIn?.ToString(@"hh\:mm")</span>
+                                            <i class="bi bi-arrow-right mx-2 text-muted"></i>
+                                            <span class="text-danger fw-bold">@(item.CheckOut?.ToString(@"hh\:mm") ?? "--:--")</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border font-monospace">@duration</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge @statusClass rounded-pill px-3 shadow-sm">@item.Status</span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style nonce="@(Context.Items["CspNonce"])">
+    .hover-card {
+        transition: all 0.3s ease;
+    }
+
+        .hover-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+        }
+
+    #digital-clock {
+        letter-spacing: 2px;
+    }
+</style>
+
+<script nonce="@(Context.Items["CspNonce"])">
+    // Cập nhật đồng hồ
+    setInterval(() => {
+        document.getElementById('digital-clock').innerText = new Date().toLocaleTimeString('vi-VN', {hour12: false});
+    }, 1000);
+
+    // Xử lý thông báo thành công/lỗi từ TempData
+    document.addEventListener("DOMContentLoaded", function () {
+        var successMsg = '@TempData["Success"]';
+        var errorMsg = '@TempData["Error"]';
+
+        if (successMsg) {
+            Swal.fire({
+                icon: 'success',
+                title: 'Thành công!',
+                text: successMsg,
+                timer: 3000,
+                showConfirmButton: false,
+                background: '#f8fafc',
+                iconColor: '#3b82f6'
+            });
+        }
+        if (errorMsg) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Rất tiếc...',
+                text: errorMsg,
+                confirmButtonColor: '#ef4444'
+            });
+        }
+    });
+</script>

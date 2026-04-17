@@ -1,0 +1,479 @@
+﻿@model SecureHRM.Models.Payroll
+@{
+    ViewData["Title"] = "Phiếu lương";
+
+    var employeeName = ViewBag.EmployeeName as string ?? "Nhân viên";
+    var employeeCode = ViewBag.EmployeeCode as string ?? "---";
+    var department = ViewBag.Department as string ?? "---";
+    var roleName = ViewBag.RoleName as string ?? "---";
+
+    var month = ViewBag.Month ?? DateTime.Now.Month;
+    var year = ViewBag.Year ?? DateTime.Now.Year;
+
+    var workDays = ViewBag.WorkDays ?? 0;
+    var overtimeHours = ViewBag.OvertimeHours ?? 0m;
+    var lunchAllowance = ViewBag.LunchAllowance ?? 0m;
+    var fuelAllowance = ViewBag.FuelAllowance ?? 0m;
+    var overtimeAmount = ViewBag.OvertimeAmount ?? 0m;
+    var attendanceBonus = ViewBag.AttendanceBonus ?? 0m;
+    var totalIncome = ViewBag.TotalIncome ?? 0m;
+    var insurance = ViewBag.Insurance ?? 0m;
+    var pit = ViewBag.Pit ?? 0m;
+
+    var totalDeduction = (decimal)insurance + (decimal)pit;
+    var statementNo = $"PSL-{year}{month.ToString().PadLeft(2, '0')}-{employeeCode}";
+    var generatedDate = DateTime.Now.ToString("dd/MM/yyyy");
+}
+
+<style nonce="@(Context.Items["CspNonce"])">
+    .doc-page {
+        background: #f3f4f6;
+        min-height: calc(100vh - 90px);
+        padding: 28px 16px 40px;
+    }
+
+    .doc-toolbar {
+        max-width: 980px;
+        margin: 0 auto 14px;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .doc-btn {
+        border-radius: 8px !important;
+        font-weight: 700 !important;
+        padding: 10px 16px !important;
+    }
+
+    .doc-sheet {
+        max-width: 980px;
+        margin: 0 auto;
+        background: #fff;
+        border: 1px solid #d7dce2;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+        color: #111827;
+    }
+
+    .doc-header {
+        padding: 26px 32px 18px;
+        border-bottom: 2px solid #111827;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 20px;
+    }
+
+    .brand-name {
+        font-size: 30px;
+        font-weight: 800;
+        line-height: 1.05;
+        margin-bottom: 6px;
+        letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+        font-size: 14px;
+        color: #4b5563;
+        line-height: 1.6;
+    }
+
+    .doc-title-box {
+        text-align: right;
+        min-width: 260px;
+    }
+
+    .doc-title {
+        font-size: 38px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1;
+        margin-bottom: 8px;
+    }
+
+    .doc-ref {
+        font-size: 14px;
+        line-height: 1.6;
+        color: #374151;
+    }
+
+    .doc-meta {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        border-bottom: 1px solid #d1d5db;
+    }
+
+    .doc-meta-col {
+        padding: 20px 32px;
+    }
+
+        .doc-meta-col + .doc-meta-col {
+            border-left: 1px solid #d1d5db;
+        }
+
+    .meta-heading {
+        font-size: 13px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        margin-bottom: 10px;
+        color: #6b7280;
+    }
+
+    .meta-block {
+        font-size: 15px;
+        line-height: 1.8;
+        color: #111827;
+    }
+
+    .meta-name {
+        font-size: 24px;
+        font-weight: 800;
+        line-height: 1.2;
+        margin-bottom: 8px;
+    }
+
+    .label {
+        font-weight: 700;
+        color: #111827;
+    }
+
+    .doc-table-wrap {
+        padding: 0 32px;
+    }
+
+    .doc-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .doc-table thead th {
+            text-align: left;
+            font-size: 13px;
+            font-weight: 800;
+            padding: 14px 8px 12px 0;
+            border-bottom: 2px solid #111827;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+
+            .doc-table thead th:last-child,
+            .doc-table tbody td:last-child {
+                text-align: right;
+            }
+
+        .doc-table tbody td {
+            padding: 14px 8px 14px 0;
+            border-bottom: 1px solid #e5e7eb;
+            vertical-align: top;
+            font-size: 15px;
+        }
+
+    .item-title {
+        font-weight: 700;
+        color: #111827;
+        margin-bottom: 4px;
+    }
+
+    .item-note {
+        color: #6b7280;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .money-plus,
+    .money-minus {
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .money-minus {
+        color: #991b1b;
+    }
+
+    .doc-summary {
+        display: grid;
+        grid-template-columns: 1fr 360px;
+        gap: 24px;
+        padding: 22px 32px 26px;
+    }
+
+    .doc-sign {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        min-height: 180px;
+    }
+
+    .sign-box {
+        border: 1px solid #d1d5db;
+        height: 96px;
+        margin-top: 8px;
+        position: relative;
+        background: linear-gradient(to bottom, transparent 95%, #f9fafb 95%);
+    }
+
+    .sign-label {
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+
+    .sign-note {
+        margin-top: 10px;
+        font-size: 12px;
+        color: #6b7280;
+        line-height: 1.6;
+        max-width: 460px;
+    }
+
+    .totals-box {
+        border-top: 2px solid #111827;
+        padding-top: 10px;
+    }
+
+    .total-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 7px 0;
+        font-size: 15px;
+    }
+
+        .total-row .name {
+            color: #374151;
+        }
+
+        .total-row .value {
+            font-weight: 700;
+            color: #111827;
+            white-space: nowrap;
+        }
+
+    .grand-total {
+        margin-top: 12px;
+        padding-top: 14px;
+        border-top: 1px solid #111827;
+    }
+
+        .grand-total .name {
+            font-size: 14px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            color: #1d4ed8;
+        }
+
+        .grand-total .value {
+            font-size: 34px;
+            font-weight: 900;
+            line-height: 1.05;
+            color: #111827;
+            letter-spacing: -0.02em;
+        }
+
+    .doc-footer {
+        padding: 0 32px 28px;
+        font-size: 12px;
+        line-height: 1.7;
+        color: #6b7280;
+    }
+
+    @@media (max-width: 768px) {
+        .doc-header,
+        .doc-meta,
+        .doc-summary {
+            display: block;
+        }
+
+        .doc-meta-col + .doc-meta-col {
+            border-left: none;
+            border-top: 1px solid #d1d5db;
+        }
+
+        .doc-title-box {
+            text-align: left;
+            min-width: 0;
+        }
+
+        .doc-title {
+            font-size: 30px;
+            margin-top: 16px;
+        }
+
+        .doc-summary {
+            padding-top: 18px;
+        }
+
+        .doc-sheet,
+        .doc-toolbar {
+            max-width: 100%;
+        }
+
+        .doc-header,
+        .doc-meta-col,
+        .doc-table-wrap,
+        .doc-summary,
+        .doc-footer {
+            padding-left: 18px;
+            padding-right: 18px;
+        }
+    }
+</style>
+
+<div class="container-fluid doc-page">
+    <div class="doc-toolbar">
+        <a class="btn btn-primary doc-btn"
+           href="@Url.Action("ExportPayslipPdf", "Payroll", new { month = month, year = year })">
+            <i class="bi bi-file-earmark-pdf me-2"></i>Xuất PDF
+        </a>
+    </div>
+
+    <div class="doc-sheet">
+        <div class="doc-header">
+            <div>
+                <div class="brand-name">SecureHRM</div>
+                <div class="brand-sub">
+                    Payroll & Employee Services<br />
+                    Internal Compensation Statement
+                </div>
+            </div>
+
+            <div class="doc-title-box">
+                <div class="doc-title">Payslip</div>
+                <div class="doc-ref">
+                    <span class="label">Reference:</span> @statementNo<br />
+                    <span class="label">Generated:</span> @generatedDate
+                </div>
+            </div>
+        </div>
+
+        <div class="doc-meta">
+            <div class="doc-meta-col">
+                <div class="meta-heading">Employee Information</div>
+                <div class="meta-block">
+                    <div class="meta-name">@employeeName</div>
+                    <span class="label">Employee ID:</span> @employeeCode<br />
+                    <span class="label">Department:</span> @department<br />
+                    <span class="label">Role:</span> @roleName
+                </div>
+            </div>
+
+            <div class="doc-meta-col">
+                <div class="meta-heading">Statement Details</div>
+                <div class="meta-block">
+                    <span class="label">Payroll Period:</span> @month/@year<br />
+                    <span class="label">Workdays:</span> @workDays<br />
+                    <span class="label">Overtime:</span> @string.Format("{0:0.##}", overtimeHours) giờ
+                </div>
+            </div>
+        </div>
+
+        <div class="doc-table-wrap">
+            <table class="doc-table">
+                <thead>
+                    <tr>
+                        <th style="width: 18%;">Code</th>
+                        <th>Description</th>
+                        <th style="width: 18%;">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>BASIC</td>
+                        <td>
+                            <div class="item-title">Lương cơ bản</div>
+                            <div class="item-note">Tính theo ngày công thực tế trong kỳ lương.</div>
+                        </td>
+                        <td class="money-plus">@Model.BasicSalary.ToString("N0") VNĐ</td>
+                    </tr>
+                    <tr>
+                        <td>ALW-LUNCH</td>
+                        <td>
+                            <div class="item-title">Phụ cấp ăn trưa</div>
+                            <div class="item-note">Khoản phụ cấp cố định theo cấu hình hiện hành.</div>
+                        </td>
+                        <td class="money-plus">@string.Format("{0:N0}", lunchAllowance) VNĐ</td>
+                    </tr>
+                    <tr>
+                        <td>ALW-FUEL</td>
+                        <td>
+                            <div class="item-title">Phụ cấp xăng xe</div>
+                            <div class="item-note">Khoản hỗ trợ chi phí đi lại trong tháng.</div>
+                        </td>
+                        <td class="money-plus">@string.Format("{0:N0}", fuelAllowance) VNĐ</td>
+                    </tr>
+                    <tr>
+                        <td>OT</td>
+                        <td>
+                            <div class="item-title">Tiền tăng ca</div>
+                            <div class="item-note">@string.Format("{0:0.##}", overtimeHours) giờ OT đã được phê duyệt.</div>
+                        </td>
+                        <td class="money-plus">@string.Format("{0:N0}", overtimeAmount) VNĐ</td>
+                    </tr>
+                    <tr>
+                        <td>BONUS</td>
+                        <td>
+                            <div class="item-title">Thưởng chuyên cần</div>
+                            <div class="item-note">Áp dụng nếu đạt điều kiện chuyên cần trong kỳ.</div>
+                        </td>
+                        <td class="money-plus">@string.Format("{0:N0}", attendanceBonus) VNĐ</td>
+                    </tr>
+                    <tr>
+                        <td>INS</td>
+                        <td>
+                            <div class="item-title">Bảo hiểm</div>
+                            <div class="item-note">Bao gồm BHXH, BHYT và BHTN theo tỷ lệ cấu hình.</div>
+                        </td>
+                        <td class="money-minus">- @string.Format("{0:N0}", insurance) VNĐ</td>
+                    </tr>
+                    <tr>
+                        <td>PIT</td>
+                        <td>
+                            <div class="item-title">Thuế TNCN</div>
+                            <div class="item-note">Thuế thu nhập cá nhân tạm tính trong kỳ.</div>
+                        </td>
+                        <td class="money-minus">- @string.Format("{0:N0}", pit) VNĐ</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="doc-summary">
+            <div class="doc-sign">
+                <div class="sign-label">Employee acknowledgement:</div>
+                <div class="sign-box"></div>
+                <div class="sign-note">
+                    Phiếu lương này được tạo tự động từ dữ liệu chấm công, tăng ca, phụ cấp và cấu hình lương hiện hành trong hệ thống SecureHRM.
+                </div>
+            </div>
+
+            <div class="totals-box">
+                <div class="total-row">
+                    <span class="name">Total Income</span>
+                    <span class="value">@string.Format("{0:N0}", totalIncome) VNĐ</span>
+                </div>
+                <div class="total-row">
+                    <span class="name">Insurance Deduction</span>
+                    <span class="value">@string.Format("{0:N0}", insurance) VNĐ</span>
+                </div>
+                <div class="total-row">
+                    <span class="name">Personal Income Tax</span>
+                    <span class="value">@string.Format("{0:N0}", pit) VNĐ</span>
+                </div>
+                <div class="total-row">
+                    <span class="name">Total Deductions</span>
+                    <span class="value">@string.Format("{0:N0}", totalDeduction) VNĐ</span>
+                </div>
+
+                <div class="total-row grand-total">
+                    <span class="name">Net Pay</span>
+                    <span class="value">@Model.NetSalary.ToString("N0") VNĐ</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="doc-footer">
+            This statement is confidential and intended solely for internal payroll reference. Please contact HR or Payroll Administration if you identify any discrepancy in the data shown above.
+        </div>
+    </div>
+</div>

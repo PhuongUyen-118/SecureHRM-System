@@ -1,0 +1,47 @@
+﻿@model IEnumerable<SecureHRM.Models.User>
+@{
+    ViewData["Title"] = "Hồ sơ";
+}
+<div class="card card-hover p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Hồ sơ nhân sự</h2>
+        <span class="badge bg-primary">@Model.Count() hồ sơ</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-striped datatable align-middle">
+            <thead>
+                <tr>
+                    <th>Nhân viên</th>
+                    <th>Phòng ban</th>
+                    <th>Email</th>
+                    <th>Hồ sơ</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                                <div class="employee-avatar employee-avatar-sm">
+                                    @if (!string.IsNullOrWhiteSpace(item.AvatarPath))
+                                    {
+                                        <img src="@item.AvatarPath" alt="Avatar @(item.FullName ?? item.Username)" class="employee-avatar-image" />
+                                    }
+                                    else
+                                    {
+                                        <span>@((item.FullName ?? item.Username).Trim().Substring(0, 1).ToUpper())</span>
+                                    }
+                                </div>
+                            <div>@(item.FullName ?? item.Username)</div>
+                        </div>
+                    </td>
+                    <td>@(item.Department?.Name ?? "-")</td>
+                    <td>@(item.Email ?? "-")</td>
+                    <td><a class="btn btn-sm btn-outline-primary" href="/HumanResources/EmployeeProfile/@item.Id">Xem hồ sơ</a></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

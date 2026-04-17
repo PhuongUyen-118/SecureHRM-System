@@ -1,0 +1,156 @@
+﻿@model IEnumerable<SecureHRM.Models.User>
+@{
+    ViewData["Title"] = "Danh sách Nhân sự";
+}
+
+<div class="container-fluid px-4 mt-4 animate__animated animate__fadeIn">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-dark m-0">Quản Lý Nhân Sự</h2>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="/HumanResources/Contracts" class="btn btn-light border fw-bold shadow-sm">
+                <i class="bi bi-file-earmark-text me-2"></i>Quản lý hợp đồng
+            </a>
+            <a href="/HumanResources/Create" class="btn btn-primary fw-bold shadow-sm">
+                <i class="bi bi-person-plus-fill me-2"></i>Thêm nhân sự mới
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+        <div class="table-responsive custom-scrollbar">
+            <table class="table table-hover align-middle mb-0 datatable">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Nhân viên</th>
+                        <th>Phòng ban</th>
+                        <th>Vai trò</th>
+                        <th>Liên hệ</th>
+                        <th>Hợp đồng</th>
+                        <th class="text-end pe-4">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var contractType = item.EmployeeProfile?.ContractType;
+                        var contractEnd = item.EmployeeProfile?.ContractEndDate;
+                        var contractStatus = string.IsNullOrWhiteSpace(contractType)
+                            ? "Chưa có"
+                            : contractEnd.HasValue && contractEnd.Value.Date < DateTime.Today
+                                ? "Hết hạn"
+                                : contractEnd.HasValue && contractEnd.Value.Date <= DateTime.Today.AddDays(30)
+                                    ? "Sắp hết hạn"
+                                    : "Hiệu lực";
+
+                        <tr>
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="employee-avatar employee-avatar-sm">
+                                        @if (!string.IsNullOrWhiteSpace(item.AvatarPath))
+                                        {
+                                            <img src="@item.AvatarPath" alt="Avatar @(item.FullName ?? item.Username)" class="employee-avatar-image" />
+                                        }
+                                        else
+                                        {
+                                            <span>@((item.FullName ?? item.Username).Trim().Substring(0, 1).ToUpper())</span>
+                                        }
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold text-dark">@item.FullName</div>
+                                        <small class="text-muted">@item.Username</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="badge bg-info-subtle text-dark border">@(item.Department?.Name ?? "---")</span></td>
+                            <td>
+                                @if (item.Role?.RoleName == "Admin")
+                                {
+                                    <span class="badge bg-danger">@item.Role.RoleName</span>
+                                }
+                                else if (item.Role?.RoleName == "KeToan")
+                                {
+                                    <span class="badge bg-warning text-dark">@item.Role.RoleName</span>
+                                }
+                                else if (item.Role?.RoleName == "HR")
+                                {
+                                    <span class="badge bg-primary">@item.Role.RoleName</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">@item.Role?.RoleName</span>
+                                }
+                            </td>
+                            <td>
+                                <div>@(string.IsNullOrWhiteSpace(item.Phone) ? "Chưa cập nhật" : item.Phone)</div>
+                                <small class="text-muted">@(string.IsNullOrWhiteSpace(item.Email) ? "Chưa có email" : item.Email)</small>
+                            </td>
+                            <td>
+                                <div class="fw-semibold">@(string.IsNullOrWhiteSpace(contractType) ? "Chưa khai báo" : contractType)</div>
+                                <small class="text-muted">@((contractEnd?.ToString("dd/MM/yyyy")) ?? "Không thời hạn")</small><br />
+                                @if (contractStatus == "Hiệu lực")
+                                {
+                                    <span class="badge bg-success-subtle text-success border">@contractStatus</span>
+                                }
+                                else if (contractStatus == "Sắp hết hạn")
+                                {
+                                    <span class="badge bg-warning-subtle text-warning-emphasis border">@contractStatus</span>
+                                }
+                                else if (contractStatus == "Hết hạn")
+                                {
+                                    <span class="badge bg-danger-subtle text-danger border">@contractStatus</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary-subtle text-secondary border">@contractStatus</span>
+                                }
+                            </td>
+                            <td class="text-end pe-4">
+                                <a href="/HumanResources/EmployeeProfile/@item.Id" class="btn btn-sm btn-outline-secondary me-1" title="Hồ sơ chi tiết"><i class="bi bi-person-vcard"></i></a>
+                                <a href="/HumanResources/Edit/@item.Id" class="btn btn-sm btn-outline-primary me-1" title="Chỉnh sửa"><i class="bi bi-pencil"></i></a>
+                                <a href="/HumanResources/Contracts" class="btn btn-sm btn-outline-success me-1" title="Quản lý hợp đồng"><i class="bi bi-file-earmark-text"></i></a>
+                                <form method="post" action="/HumanResources/Delete/@item.Id" class="d-inline employee-delete-form" data-employee-name="@(item.FullName ?? item.Username)">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa tài khoản"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script nonce="@(Context.Items["CspNonce"])">
+    document.addEventListener("DOMContentLoaded", function () {
+        var successMessage = '@TempData["Success"]';
+        if (successMessage && successMessage.length > 0) {
+            Swal.fire({ title: 'Thành công!', text: successMessage, icon: 'success', confirmButtonColor: '#0d6efd' });
+        }
+        var errorMessage = '@TempData["Error"]';
+        if (errorMessage && errorMessage.length > 0) {
+            Swal.fire({ title: 'Lỗi!', text: errorMessage, icon: 'error', confirmButtonColor: '#dc3545' });
+        }
+    });
+
+    document.querySelectorAll('.employee-delete-form').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const employeeName = form.dataset.employeeName || 'nhân sự này';
+            Swal.fire({
+                title: 'Bạn có chắc chắn?',
+                text: `Nhân sự ${employeeName} sẽ bị xóa khỏi hệ thống!`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Đúng, xóa ngay!',
+                cancelButtonText: 'Hủy'
+            }).then((result) => {
+                if (result.isConfirmed) { form.submit(); }
+            });
+        });
+    });
+</script>

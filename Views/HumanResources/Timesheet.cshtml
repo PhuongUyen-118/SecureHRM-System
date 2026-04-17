@@ -1,0 +1,161 @@
+﻿@model IEnumerable<SecureHRM.Models.Attendance>
+@{
+    ViewData["Title"] = "Timesheet";
+}
+
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 mt-3">
+        <div>
+            <h2 class="fw-bold mb-0 text-dark">Timesheet Tháng @ViewBag.Month/@ViewBag.Year</h2>
+            <p class="text-muted small mb-0 text-uppercase" style="letter-spacing: 1px;">DỮ LIỆU CHẤM CÔNG CHI TIẾT CỦA NHÂN VIÊN TOÀN HỆ THỐNG</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="/HumanResources/WorkSummary?month=@ViewBag.Month&year=@ViewBag.Year"
+               class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" style="background-color: #5551E8; border: none;">
+                <i class="bi bi-file-earmark-bar-graph me-2"></i> Mở công chuẩn
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+                <div class="d-flex align-items-center">
+                    <div class="rounded-circle bg-success bg-opacity-10 d-flex align-items-center justify-content-center me-3" style="width: 48px; height: 48px;">
+                        <i class="bi bi-calendar-check text-success fs-4"></i>
+                    </div>
+                    <div>
+                        <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.65rem;">Đúng giờ</small>
+                        <span class="h4 fw-bold mb-0">@Model.Count(x => x.Status == "Đúng giờ")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+                <div class="d-flex align-items-center">
+                    <div class="rounded-circle bg-warning bg-opacity-10 d-flex align-items-center justify-content-center me-3" style="width: 48px; height: 48px;">
+                        <i class="bi bi-clock-history text-warning fs-4"></i>
+                    </div>
+                    <div>
+                        <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.65rem;">Đi muộn/Về sớm</small>
+                        <span class="h4 fw-bold mb-0">@Model.Count(x => x.Status != "Đúng giờ" && x.Status != "-")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="d-flex align-items-center">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm"
+                         style="width: 48px; height: 48px; background-color: rgba(85, 81, 232, 0.12); border: 1px solid rgba(85, 81, 232, 0.1);">
+                        <i class="bi bi-people-fill text-primary fs-4"></i>
+                    </div>
+                    <div>
+                        <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.62rem; letter-spacing: 0.5px;">Nhân sự hoạt động</small>
+                        <span class="h4 fw-bold mb-0 text-dark">@Model.Select(x => x.UserId).Distinct().Count()</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+                <div class="d-flex align-items-center">
+                    <div class="rounded-circle bg-info bg-opacity-10 d-flex align-items-center justify-content-center me-3" style="width: 48px; height: 48px;">
+                        <i class="bi bi-fingerprint text-info fs-4"></i>
+                    </div>
+                    <div>
+                        <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.65rem;">Tổng lượt Check</small>
+                        <span class="h4 fw-bold mb-0">@Model.Count()</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 datatable">
+                    <thead class="bg-light">
+                        <tr class="text-muted small text-uppercase">
+                            <th class="ps-4 py-3 border-0">Nhân viên</th>
+                            <th class="border-0 text-center">Ngày</th>
+                            <th class="border-0">Check-in</th>
+                            <th class="border-0">Check-out</th>
+                            <th class="pe-4 border-0">Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        <div class="rounded-circle bg-secondary bg-opacity-10 d-flex align-items-center justify-content-center fw-bold text-primary me-3"
+                                             style="width: 40px; height: 40px; font-size: 0.85rem;">
+                                            @((item.User.FullName ?? item.User.Username).Substring(0, 1).ToUpper())
+                                        </div>
+                                        <div class="fw-bold text-dark">@(item.User.FullName ?? item.User.Username)</div>
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-light text-dark border fw-normal px-3 py-2">
+                                        @item.Date.ToString("dd/MM/yyyy")
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center text-dark">
+                                        <i class="bi bi-box-arrow-in-right me-2 text-success"></i>
+                                        @if (item.CheckIn.HasValue)
+                                        {
+                                            @item.CheckIn.Value.ToString(@"hh\:mm\:ss")
+                                        }
+                                        else
+                                        {
+                                            <span>--:--:--</span>
+                                        }
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="d-flex align-items-center text-dark">
+                                        <i class="bi bi-box-arrow-left me-2 text-danger"></i>
+                                        @if (item.CheckOut.HasValue)
+                                        {
+                                            @item.CheckOut.Value.ToString(@"hh\:mm\:ss")
+                                        }
+                                        else
+                                        {
+                                            <span>--:--:--</span>
+                                        }
+                                    </div>
+                                </td>
+                                <td class="pe-4">
+                                    @if (item.Status == "Đúng giờ")
+                                    {
+                                        <span class="badge rounded-pill px-3 py-2 fw-bold"
+                                              style="background-color: rgba(40, 167, 69, 0.1); color: #28a745; border: 1px solid rgba(40, 167, 69, 0.2); font-size: 0.7rem;">
+                                            @item.Status
+                                        </span>
+                                    }
+                                    else if (item.Status == "-")
+                                    {
+                                        <span class="text-muted small">Chưa có dữ liệu</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge rounded-pill px-3 py-2 fw-bold"
+                                              style="background-color: rgba(255, 193, 7, 0.1); color: #ffc107; border: 1px solid rgba(255, 193, 7, 0.2); font-size: 0.7rem;">
+                                            @item.Status
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

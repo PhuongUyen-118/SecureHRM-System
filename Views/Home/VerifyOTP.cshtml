@@ -1,0 +1,505 @@
+﻿@model SecureHRM.Models.VerifyOtpInputModel
+@{
+    Layout = null;
+    ViewData["Title"] = "Xác thực OTP";
+    var otpExpiresAtUtc = ViewBag.OtpExpiresAtUtc as string ?? "";
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SecureHRM</title>
+
+    <link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style nonce="@(Context.Items["CspNonce"])">
+        :root {
+            --otp-primary: #1e3a8a;
+            --otp-primary-dark: #172554;
+            --otp-soft: #eef2ff;
+            --otp-border: #e2e8f0;
+            --otp-text: #0f172a;
+            --otp-muted: #64748b;
+            --otp-danger-bg: #fef2f2;
+            --otp-danger-border: #fecaca;
+            --otp-danger-text: #b91c1c;
+            --otp-info-bg: #eff6ff;
+            --otp-info-border: #bfdbfe;
+            --otp-info-text: #1d4ed8;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            margin: 0;
+            background: radial-gradient(circle at top left, rgba(30, 58, 138, 0.10), transparent 28%), linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+            color: var(--otp-text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .otp-card {
+            width: 100%;
+            max-width: 410px;
+            background: rgba(255,255,255,0.97);
+            border: 1px solid rgba(226, 232, 240, 0.95);
+            border-radius: 22px;
+            padding: 24px;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.10);
+            backdrop-filter: blur(8px);
+        }
+
+        .otp-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--otp-soft);
+            color: var(--otp-primary);
+            font-size: 1.25rem;
+            margin-bottom: 14px;
+        }
+
+        .otp-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: var(--otp-soft);
+            color: var(--otp-primary-dark);
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .otp-title {
+            font-size: 1.55rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 6px;
+        }
+
+        .otp-subtitle {
+            color: var(--otp-muted);
+            font-size: 0.92rem;
+            line-height: 1.55;
+            margin-bottom: 16px;
+        }
+
+        .otp-alert {
+            border-radius: 12px;
+            border: 1px solid transparent;
+            padding: 10px 12px;
+            margin-bottom: 14px;
+            font-size: 0.88rem;
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+        }
+
+        .otp-alert-danger {
+            background: var(--otp-danger-bg);
+            border-color: var(--otp-danger-border);
+            color: var(--otp-danger-text);
+        }
+
+        .otp-alert-info {
+            background: var(--otp-info-bg);
+            border-color: var(--otp-info-border);
+            color: var(--otp-info-text);
+        }
+
+        .otp-timer-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            border: 1px solid var(--otp-border);
+            border-radius: 12px;
+            background: #fff;
+            padding: 12px 14px;
+            margin-bottom: 16px;
+        }
+
+        .otp-timer-label {
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+            .otp-timer-label small {
+                display: block;
+                margin-top: 2px;
+                color: var(--otp-muted);
+                font-size: 0.8rem;
+                font-weight: 500;
+            }
+
+        .otp-timer {
+            min-width: 78px;
+            text-align: center;
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--otp-primary-dark);
+            padding: 8px 10px;
+            border-radius: 10px;
+            background: var(--otp-soft);
+        }
+
+        .otp-label {
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .otp-input-wrap {
+            position: relative;
+            margin-bottom: 10px;
+        }
+
+        .otp-hidden-input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .otp-boxes {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .otp-box {
+            width: 44px;
+            height: 50px;
+            border-radius: 10px;
+            border: 1.5px solid var(--otp-border);
+            background: #f8fafc;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--otp-text);
+            transition: all 0.2s ease;
+        }
+
+            .otp-box:focus {
+                outline: none;
+                border-color: var(--otp-primary);
+                background: #fff;
+                box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.10);
+            }
+
+            .otp-box.filled {
+                background: #fff;
+                border-color: #93c5fd;
+            }
+
+        .otp-helper {
+            color: var(--otp-muted);
+            font-size: 0.84rem;
+            margin-bottom: 14px;
+        }
+
+        .field-validation-error,
+        .validation-summary-errors,
+        .text-danger {
+            color: #dc2626 !important;
+            font-size: 0.86rem;
+        }
+
+        .otp-submit {
+            width: 100%;
+            border: 0;
+            border-radius: 14px;
+            padding: 13px 16px;
+            font-weight: 800;
+            font-size: 0.94rem;
+            background: linear-gradient(135deg, var(--otp-primary) 0%, var(--otp-primary-dark) 100%);
+            color: #fff;
+            box-shadow: 0 12px 24px rgba(30, 58, 138, 0.18);
+            transition: all 0.2s ease;
+        }
+
+            .otp-submit:hover {
+                transform: translateY(-1px);
+            }
+
+            .otp-submit:disabled {
+                opacity: 0.7;
+                cursor: not-allowed;
+                transform: none;
+            }
+
+        .otp-actions {
+            display: flex;
+            justify-content: center;
+            margin-top: 16px;
+        }
+
+        .otp-link {
+            color: var(--otp-primary-dark);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+            .otp-link:hover {
+                text-decoration: underline;
+            }
+
+        .otp-note {
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid var(--otp-border);
+            color: var(--otp-muted);
+            font-size: 0.84rem;
+            text-align: center;
+        }
+
+        @@media (max-width: 420px) {
+            .otp-card {
+                padding: 20px 16px;
+            }
+
+            .otp-box {
+                height: 46px;
+                font-size: 1rem;
+            }
+
+            .otp-boxes {
+                gap: 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="otp-card">
+        <div class="otp-icon">
+            <i class="bi bi-shield-lock-fill"></i>
+        </div>
+
+        <div class="otp-badge">
+            <i class="bi bi-patch-check-fill"></i>
+            XÁC THỰC OTP
+        </div>
+
+        <h2 class="otp-title">Nhập mã OTP</h2>
+        <p class="otp-subtitle">Nhập mã 6 số đã gửi tới email của bạn.</p>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="otp-alert otp-alert-danger">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <div>@ViewBag.Error</div>
+            </div>
+        }
+        else
+        {
+            <div class="otp-alert otp-alert-info">
+                <i class="bi bi-check-circle-fill"></i>
+                <div>OTP đã được gửi thành công.</div>
+            </div>
+        }
+
+        <div class="otp-timer-box">
+            <div class="otp-timer-label">
+                Thời gian còn lại
+                <small>Mã sẽ hết hạn sau</small>
+            </div>
+            <div class="otp-timer" id="otpTimer">05:00</div>
+        </div>
+
+        <form asp-action="VerifyOTP" asp-controller="Home" method="post" id="otpForm" novalidate>
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <label class="otp-label" for="Otp">Mã OTP</label>
+
+            <div class="otp-input-wrap">
+                <input asp-for="Otp" id="Otp" class="otp-hidden-input" autocomplete="one-time-code" inputmode="numeric" />
+                <div class="otp-boxes" id="otpBoxes">
+                    <input type="text" maxlength="1" class="otp-box" inputmode="numeric" autocomplete="off" />
+                    <input type="text" maxlength="1" class="otp-box" inputmode="numeric" autocomplete="off" />
+                    <input type="text" maxlength="1" class="otp-box" inputmode="numeric" autocomplete="off" />
+                    <input type="text" maxlength="1" class="otp-box" inputmode="numeric" autocomplete="off" />
+                    <input type="text" maxlength="1" class="otp-box" inputmode="numeric" autocomplete="off" />
+                    <input type="text" maxlength="1" class="otp-box" inputmode="numeric" autocomplete="off" />
+                </div>
+            </div>
+
+            <div class="otp-helper">Nhập từng số theo thứ tự.</div>
+
+            <span asp-validation-for="Otp" class="text-danger d-block mb-3"></span>
+
+            <button type="submit" class="otp-submit" id="submitBtn">
+                XÁC NHẬN
+                <i class="bi bi-arrow-right ms-2"></i>
+            </button>
+
+            <div class="otp-actions">
+                <a asp-action="Login" asp-controller="Home" class="otp-link">
+                    <i class="bi bi-arrow-left me-1"></i>Quay lại đăng nhập
+                </a>
+            </div>
+        </form>
+
+        <div class="otp-note">
+            Không chia sẻ mã OTP cho người khác.
+        </div>
+    </div>
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script nonce="@(Context.Items["CspNonce"])">
+        (() => {
+            const hiddenInput = document.getElementById('Otp');
+            const boxes = Array.from(document.querySelectorAll('.otp-box'));
+            const form = document.getElementById('otpForm');
+            const submitBtn = document.getElementById('submitBtn');
+            const timerElement = document.getElementById('otpTimer');
+            const expiresAtUtc = '@otpExpiresAtUtc';
+
+            function syncOtpValue() {
+                const value = boxes.map(x => x.value).join('');
+                hiddenInput.value = value;
+
+                boxes.forEach(box => {
+                    if (box.value) box.classList.add('filled');
+                    else box.classList.remove('filled');
+                });
+            }
+
+            function moveToNext(index) {
+                if (index < boxes.length - 1) {
+                    boxes[index + 1].focus();
+                    boxes[index + 1].select();
+                }
+            }
+
+            function moveToPrev(index) {
+                if (index > 0) {
+                    boxes[index - 1].focus();
+                    boxes[index - 1].select();
+                }
+            }
+
+            boxes.forEach((box, index) => {
+                box.addEventListener('input', (e) => {
+                    let value = e.target.value.replace(/\D/g, '');
+                    e.target.value = value.slice(-1);
+                    syncOtpValue();
+
+                    if (e.target.value) {
+                        moveToNext(index);
+                    }
+                });
+
+                box.addEventListener('keydown', (e) => {
+                    if (e.key === 'Backspace') {
+                        if (!box.value) {
+                            moveToPrev(index);
+                        } else {
+                            box.value = '';
+                            syncOtpValue();
+                            e.preventDefault();
+                        }
+                    }
+
+                    if (e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        moveToPrev(index);
+                    }
+
+                    if (e.key === 'ArrowRight') {
+                        e.preventDefault();
+                        moveToNext(index);
+                    }
+                });
+
+                box.addEventListener('paste', (e) => {
+                    e.preventDefault();
+                    const pasted = (e.clipboardData || window.clipboardData)
+                        .getData('text')
+                        .replace(/\D/g, '')
+                        .slice(0, 6);
+
+                    if (!pasted) return;
+
+                    boxes.forEach((item, i) => {
+                        item.value = pasted[i] || '';
+                    });
+
+                    syncOtpValue();
+
+                    const nextIndex = Math.min(pasted.length, 5);
+                    boxes[nextIndex].focus();
+                    boxes[nextIndex].select();
+                });
+
+                box.addEventListener('focus', () => {
+                    box.select();
+                });
+            });
+
+            if (form) {
+                form.addEventListener('submit', () => {
+                    syncOtpValue();
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = 'ĐANG XÁC THỰC...';
+                });
+            }
+
+            function startCountdown() {
+                if (!expiresAtUtc || !timerElement) return;
+
+                const end = new Date(expiresAtUtc);
+
+                function update() {
+                    const now = new Date();
+                    const diff = end - now;
+
+                    if (diff <= 0) {
+                        timerElement.textContent = '00:00';
+                        timerElement.style.color = '#b91c1c';
+                        timerElement.style.background = '#fef2f2';
+                        submitBtn.disabled = true;
+                        submitBtn.innerHTML = 'MÃ OTP ĐÃ HẾT HẠN';
+                        return;
+                    }
+
+                    const totalSeconds = Math.floor(diff / 1000);
+                    const minutes = Math.floor(totalSeconds / 60);
+                    const seconds = totalSeconds % 60;
+
+                    timerElement.textContent =
+                        `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+
+                    if (totalSeconds <= 60) {
+                        timerElement.style.color = '#b91c1c';
+                        timerElement.style.background = '#fef2f2';
+                    }
+                }
+
+                update();
+                setInterval(update, 1000);
+            }
+
+            boxes[0].focus();
+            syncOtpValue();
+            startCountdown();
+        })();
+    </script>
+</body>
+</html>

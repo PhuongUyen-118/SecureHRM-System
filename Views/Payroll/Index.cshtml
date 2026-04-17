@@ -1,0 +1,253 @@
+﻿@model IEnumerable<SecureHRM.Controllers.PayrollViewModel>
+@{
+    ViewData["Title"] = "Quản Lý Lương";
+    var rows = Model?.ToList() ?? new List<SecureHRM.Controllers.PayrollViewModel>();
+    var approvedCount = rows.Count(x => x.Status == "Approved");
+    var pendingCount = rows.Count(x => x.Status == "Pending");
+    var totalPayroll = rows.Sum(x => x.FinalSalary);
+}
+<div class="container-fluid px-4 mt-4 animate__animated animate__fadeIn">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold text-dark mb-1">💰 Bảng Lương Tháng @ViewBag.Month/@ViewBag.Year</h3>
+            <div class="text-muted small">Áp dụng cấu hình: @ViewBag.FormulaName</div>
+        </div>
+        <div>
+            @if (User.IsInRole("KeToan"))
+            {
+                <a href="/Payroll/Import" class="btn btn-light border fw-bold me-2"><i class="bi bi-upload"></i> Import Excel</a>
+            }
+            <a href="/Payroll/Formula" class="btn btn-light border fw-bold me-2"><i class="bi bi-sliders"></i> Công Thức</a>
+            <a href="/Payroll/ExportReport" class="btn btn-primary fw-bold"><i class="bi bi-download"></i> Xuất Báo Cáo</a>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4>Bảng lương Tháng @ViewBag.Month/@ViewBag.Year</h4>
+        <div>
+            <button type="button" id="btnInitPayroll" class="btn btn-primary shadow-sm">
+                <i class="fas fa-magic me-1"></i> Khởi tạo bảng lương tháng này
+            </button>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4"><div class="card border-0 shadow-sm rounded-4 p-3"><small class="text-muted text-uppercase fw-bold">Tổng quỹ lương</small><h4 class="fw-bold text-success mb-0">@totalPayroll.ToString("N0")</h4></div></div>
+        <div class="col-md-4"><div class="card border-0 shadow-sm rounded-4 p-3"><small class="text-muted text-uppercase fw-bold">Bảng lương chờ duyệt</small><h4 class="fw-bold text-warning mb-0">@pendingCount</h4></div></div>
+        <div class="col-md-4"><div class="card border-0 shadow-sm rounded-4 p-3"><small class="text-muted text-uppercase fw-bold">Đã duyệt</small><h4 class="fw-bold text-primary mb-0">@approvedCount</h4></div></div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <table class="table table-hover align-middle mb-0 datatable">
+            <thead class="bg-light">
+                <tr>
+                    <th class="ps-4">Nhân viên</th>
+                    <th>Phòng ban</th>
+                    <th>Vai trò</th>
+                    <th>Thực lĩnh</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end pe-4">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in rows)
+                {
+                    <tr>
+                        <td class="ps-4"><div class="fw-bold text-dark">@item.Name</div><small class="text-muted">Ngày công: @item.WorkDays</small></td>
+                        <td><span class="badge bg-light text-dark border">@item.Department</span></td>
+                        <td><span class="badge bg-primary-subtle text-primary border">@item.Role</span></td>
+                        <td class="fw-bold text-success">@item.FinalSalary.ToString("N0")</td>
+                        <td>
+                            @if (item.Status == "New")
+                            {
+                                <span class="badge bg-secondary">Mới tạo</span>
+                            }
+                            else if (item.Status == "Pending")
+                            {
+
+                                <span class="badge bg-warning text-dark">Chờ duyệt</span>
+                            }
+                            else if (item.Status == "Approved")
+                            {
+
+                                <span class="badge bg-success">Đã duyệt</span>
+                            }
+                            else if (item.Status == "Rejected")
+                            {
+                                <span class="badge bg-danger" title="@item.Note">Từ chối</span>
+                                @if (!string.IsNullOrEmpty(item.Note))
+                                {
+                                    <div class="small text-danger mt-1" style="font-size: 10px; line-height: 1.2; max-width: 150px; word-wrap: break-word;">
+                                        <strong>Lý do:</strong> @item.Note
+                                    </div>
+                                }
+                            }
+                        </td>
+                        <td class="text-end pe-4">
+                           
+                            @if (User.IsInRole("KeToan"))
+                            {
+                                if (item.Status == "New" || item.Status == "Rejected") { <button class="btn btn-sm btn-outline-primary fw-bold" data-action="submit-to-boss" data-emp-id="@item.EmpId">Trình sếp</button> }
+                                else if (item.Status == "Approved") { <button class="btn btn-sm btn-success fw-bold" data-action="send-email" data-emp-id="@item.EmpId">Gửi mail</button> }
+                                else if (item.Status == "Pending") { <span class="text-muted small"><i>Đang chờ...</i></span> }
+                            }
+                            @if (User.IsInRole("Admin"))
+                            {
+                                if (item.Status == "Pending")
+                                {
+                                    <button class="btn btn-sm btn-success me-1" data-action="approve-payroll" data-emp-id="@item.EmpId">Duyệt</button>
+                                    <button class="btn btn-sm btn-danger" data-action="reject-payroll" data-emp-id="@item.EmpId">Từ chối</button>
+                                }
+                                else if (item.Status == "New") { <span class="text-muted small">Chưa trình</span> }
+                                else { <button class="btn btn-sm btn-light border" disabled>Đã xử lý</button> }
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+@section Scripts {
+    <script nonce="@(Context.Items["CspNonce"])">
+
+        const CURRENT_MONTH = parseInt('@(ViewBag.Month ?? DateTime.Now.Month)');
+        const CURRENT_YEAR = parseInt('@(ViewBag.Year ?? DateTime.Now.Year)');
+
+        function reload() { setTimeout(() => location.reload(), 500); }
+
+        function postJson(url, data, successMessage) {
+            $.post(url, data, function (res) {
+                if (res.message) {
+                    Swal.fire({
+                        icon: res.success ? 'success' : 'error',
+                        title: 'Thông báo',
+                        text: res.message,
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                }
+                if (res.success && successMessage) { 
+                    setTimeout(() => location.reload(), 2000); }
+            });
+        }
+
+
+        function submitToBoss(id) {
+            Swal.fire({
+                title: 'Xác nhận?',
+                text: "Gửi bảng lương này lên Sếp phê duyệt?",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonText: 'Hủy',
+                confirmButtonText: 'Xác nhận gửi'
+            }).then((result) => {
+                if (result.isConfirmed) postJson('/Payroll/SubmitToBoss', { empId: id, month: CURRENT_MONTH, year: CURRENT_YEAR }, true);
+            });
+        }
+
+        function approve(id) {
+            Swal.fire({
+                title: 'Duyệt lương?',
+                text: "Bạn có chắc chắn muốn duyệt bảng lương này?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#198754',
+                cancelButtonText: 'Hủy',
+                confirmButtonText: 'Duyệt ngay'
+            }).then((result) => {
+                if (result.isConfirmed) postJson('/Payroll/ApproveSalary', { empId: id, month: CURRENT_MONTH, year: CURRENT_YEAR }, true);
+            });
+        }
+
+        function reject(id) {
+            const m = Number('@ViewBag.Month') || new Date().getMonth() + 1;
+            const y = Number('@ViewBag.Year') || new Date().getFullYear();
+
+            Swal.fire({
+                title: 'Từ chối bảng lương',
+                text: `Tháng ${CURRENT_MONTH}/${CURRENT_YEAR}`,
+                input: 'textarea',
+                inputPlaceholder: 'Ví dụ: Sai ngày công, thiếu phụ cấp,...',
+                icon: 'error',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonText: 'Quay lại',
+                confirmButtonText: 'Xác nhận từ chối',
+                inputValidator: (value) => {
+
+                    if (!value || value.trim() === "") {
+
+                        return 'Bạn bắt buộc phải nhập lý do từ chối!';
+                    }
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+
+                    const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+                   postJson('/Payroll/RejectSalary', {
+                    empId: id,
+                    reason: result.value,
+                    month: CURRENT_MONTH,
+                    year: CURRENT_YEAR,
+                    __RequestVerificationToken: token
+                }, true);
+                }
+            });
+        }
+
+        function sendEmail(id) {
+            Swal.fire({
+                title: 'Gửi phiếu lương?',
+                text: "Hệ thống sẽ gửi email phiếu lương tháng này cho nhân viên.",
+                icon: 'info',
+                showCancelButton: true,
+                confirmButtonText: 'Gửi ngay',
+                cancelButtonText: 'Hủy'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+
+                    postJson('/Payroll/SendPayslip', {
+                        empId: id,
+                        month: @ViewBag.Month,
+                        year: @ViewBag.Year,
+                        __RequestVerificationToken: token
+                    }, false);
+                }
+            });
+        }
+
+                document.getElementById('btnInitPayroll').addEventListener('click', function() {
+            Swal.fire({
+                title: 'Khởi tạo dữ liệu?',
+                text: `Hệ thống sẽ tạo bản ghi lương cho tất cả nhân viên trong tháng ${CURRENT_MONTH}/${CURRENT_YEAR}.`,
+                icon: 'info',
+                showCancelButton: true,
+                confirmButtonText: 'Bắt đầu khởi tạo',
+                cancelButtonText: 'Hủy'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+
+                    // Hiển thị loading vì xử lý có thể lâu
+                    Swal.showLoading();
+
+                    postJson('/Payroll/InitializePayroll', {
+                        month: CURRENT_MONTH,
+                        year: CURRENT_YEAR,
+                        __RequestVerificationToken: token
+                    }, true);
+                }
+            });
+        });
+
+        document.querySelectorAll('[data-action="submit-to-boss"]').forEach(btn => btn.addEventListener('click', () => submitToBoss(btn.dataset.empId)));
+        document.querySelectorAll('[data-action="send-email"]').forEach(btn => btn.addEventListener('click', () => sendEmail(btn.dataset.empId)));
+        document.querySelectorAll('[data-action="approve-payroll"]').forEach(btn => btn.addEventListener('click', () => approve(btn.dataset.empId)));
+        document.querySelectorAll('[data-action="reject-payroll"]').forEach(btn => btn.addEventListener('click', () => reject(btn.dataset.empId)));
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+}

@@ -1,0 +1,115 @@
+﻿@{
+    ViewData["Title"] = "Phân quyền chi tiết";
+}
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 mt-3">
+        <div>
+            <h2 class="fw-bold mb-0 text-dark">Chi tiết Quyền hạn</h2>
+            <p class="text-muted small mb-0 text-uppercase" style="letter-spacing: 1px;">Quy định phạm vi thao tác cho từng người dùng</p>
+        </div>
+        <div class="rounded-circle d-flex align-items-center justify-content-center shadow-sm"
+             style="width: 50px; height: 50px; background-color: rgba(85, 81, 232, 0.15); border: 1px solid rgba(85, 81, 232, 0.3);">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="#5551E8" class="bi bi-shield-check-fill" viewBox="0 0 16 16">
+                <path fill-rule="evenodd" d="M8 0c-.69 0-1.843.265-2.928.56-1.11.3-2.229.655-2.887.87a1.54 1.54 0 0 0-1.044 1.262c-.596 4.477.787 7.795 2.465 9.99a11.8 11.8 0 0 0 2.517 2.453c.386.273.744.482 1.048.625.28.132.581.24.829.24s.548-.108.829-.24a7 7 0 0 0 1.048-.625 11.8 11.8 0 0 0 2.517-2.453c1.678-2.195 2.961-5.513 2.465-9.99a1.54 1.54 0 0 0-1.044-1.263 63 63 0 0 0-2.887-.87C9.843.266 8.69 0 8 0m2.146 5.146a.5.5 0 0 1 .708.708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 7.793z" />
+            </svg>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr class="text-muted small text-uppercase">
+                            <th class="ps-4 py-3 border-0" style="width: 250px;">Vai trò người dùng</th>
+                            <th class="border-0">Phạm vi quyền hạn & Chức năng khả dụng</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded-3 me-3 d-flex align-items-center justify-content-center"
+                                         style="width: 40px; height: 40px; background-color: rgba(220, 53, 69, 0.1);">
+                                        <i class="bi bi-key-fill text-danger"></i>
+                                    </div>
+                                    <div class="fw-bold text-dark">Quản trị viên (Admin)</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-2 py-2">
+                                    <span class="badge rounded-pill px-3 py-2 bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 small fw-bold">
+                                        TOÀN QUYỀN HỆ THỐNG
+                                    </span>
+                                    <span class="badge bg-light text-muted border fw-normal px-3 py-2">Quản lý User</span>
+                                    <span class="badge bg-light text-muted border fw-normal px-3 py-2">Cấu hình hệ thống</span>
+                                    <span class="badge bg-light text-muted border fw-normal px-3 py-2">Giám sát Audit Logs</span>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded-3 me-3 d-flex align-items-center justify-content-center"
+                                         style="width: 40px; height: 40px; background-color: rgba(13, 110, 253, 0.1);">
+                                        <i class="bi bi-person-badge-fill text-primary"></i>
+                                    </div>
+                                    <div class="fw-bold text-dark">Nhân sự (HR)</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-2 py-2">
+                                    <span class="badge bg-light text-dark border fw-normal px-3 py-2"><i class="bi bi-check2 me-1"></i>Hồ sơ nhân viên</span>
+                                    <span class="badge bg-light text-dark border fw-normal px-3 py-2"><i class="bi bi-check2 me-1"></i>Hợp đồng lao động</span>
+                                    <span class="badge bg-light text-dark border fw-normal px-3 py-2"><i class="bi bi-check2 me-1"></i>Sơ đồ tổ chức</span>
+                                    <span class="badge bg-light text-dark border fw-normal px-3 py-2"><i class="bi bi-check2 me-1"></i>Duyệt nghỉ phép</span>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded-3 me-3 d-flex align-items-center justify-content-center"
+                                         style="width: 40px; height: 40px; background-color: rgba(25, 135, 84, 0.1);">
+                                        <i class="bi bi-cash-coin text-success"></i>
+                                    </div>
+                                    <div class="fw-bold text-dark">Kế toán (Accountant)</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-2 py-2">
+                                    <span class="badge bg-light text-dark border fw-normal px-3 py-2"><i class="bi bi-check2 me-1"></i>Bảng lương (Payroll)</span>
+                                    <span class="badge bg-light text-dark border fw-normal px-3 py-2"><i class="bi bi-check2 me-1"></i>Công thức lương</span>
+                                    <span class="badge bg-light text-dark border fw-normal px-3 py-2"><i class="bi bi-check2 me-1"></i>Báo cáo tài chính</span>
+                                    <span class="badge bg-light text-dark border fw-normal px-3 py-2"><i class="bi bi-check2 me-1"></i>Duyệt Overtime</span>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td class="ps-4 py-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded-3 me-3 d-flex align-items-center justify-content-center"
+                                         style="width: 40px; height: 40px; background-color: rgba(108, 117, 125, 0.1);">
+                                        <i class="bi bi-person-fill text-secondary"></i>
+                                    </div>
+                                    <div class="fw-bold text-dark">Nhân viên (Employee)</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-2 py-2">
+                                    <span class="badge bg-light text-muted border fw-normal px-3 py-2">Chấm công cá nhân</span>
+                                    <span class="badge bg-light text-muted border fw-normal px-3 py-2">Tạo đơn nghỉ phép</span>
+                                    <span class="badge bg-light text-muted border fw-normal px-3 py-2">Yêu cầu tăng ca (OT)</span>
+                                    <span class="badge bg-light text-muted border fw-normal px-3 py-2">Xem phiếu lương cá nhân</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

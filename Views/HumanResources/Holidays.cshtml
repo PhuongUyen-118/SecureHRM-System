@@ -1,0 +1,106 @@
+﻿@model IEnumerable<SecureHRM.Models.Holiday>
+@{
+    ViewData["Title"] = "Ngày nghỉ & ngày lễ";
+    var form = ViewBag.HolidayForm as SecureHRM.Models.HolidayManageViewModel ?? new SecureHRM.Models.HolidayManageViewModel();
+}
+
+<div class="row g-4">
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-white border-0 pt-4 px-4">
+                    <h5 class="fw-bold mb-1"><i class="bi bi-calendar-plus me-2 text-primary"></i>Thiết lập ngày nghỉ</h5>
+                    <p class="text-muted small mb-0">Quản lý lịch nghỉ lễ, nghỉ bù và chính sách hưởng lương.</p>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" action="/HumanResources/SaveHoliday">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="Id" value="@form.Id" />
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Tên ngày nghỉ</label>
+                            <input name="Name" value="@form.Name" class="form-control" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Ngày</label>
+                            <input name="Date" value="@form.Date.ToString("yyyy-MM-dd")" type="date" class="form-control" />
+                        </div>
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" name="IsPaidLeave" value="true" @(form.IsPaidLeave ? "checked" : "") />
+                            <label class="form-check-label">Hưởng lương</label>
+                        </div>
+                        <button class="btn btn-primary w-100 fw-bold">Lưu ngày nghỉ</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="@(User.IsInRole("Admin") ? "col-lg-8" : "col-lg-12")">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h4 class="fw-bold mb-0">Lịch nghỉ của công ty</h4>
+                <small class="text-muted">Danh sách ngày nghỉ lễ và chế độ áp dụng cho toàn công ty.</small>
+            </div>
+            <span class="badge bg-light text-dark border">@Model.Count() mốc lịch</span>
+        </div>
+
+        <div class="row g-3">
+            @foreach (var item in Model)
+            {
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm rounded-4 h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <h5 class="fw-bold mb-1">@item.Name</h5>
+                                    <div class="text-muted">@item.Date.ToString("dddd, dd/MM/yyyy")</div>
+                                </div>
+                                <span class="badge @(item.IsPaidLeave ? "bg-success-subtle text-success border border-success-subtle" : "bg-secondary-subtle text-secondary border border-secondary-subtle")">
+                                    @(item.IsPaidLeave ? "Hưởng lương" : "Không lương")
+                                </span>
+                            </div>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-sm btn-outline-primary"
+                                            data-id="@item.Id" data-name="@item.Name" data-date="@item.Date.ToString("yyyy-MM-dd")" data-paid="@item.IsPaidLeave.ToString().ToLower()" data-action="edit-holiday">
+                                        Sửa
+                                    </button>
+                                    <form method="post" action="/HumanResources/DeleteHoliday">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <button class="btn btn-sm btn-outline-danger" type="submit" data-confirm-message="Xóa ngày nghỉ này?">Xóa</button>
+                                    </form>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script nonce="@(Context.Items["CspNonce"])">
+document.querySelectorAll('[data-action="edit-holiday"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelector('input[name="Id"]').value = btn.dataset.id;
+        document.querySelector('input[name="Name"]').value = btn.dataset.name;
+        document.querySelector('input[name="Date"]').value = btn.dataset.date;
+        document.querySelector('input[name="IsPaidLeave"]').checked = btn.dataset.paid === 'true';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+});
+
+document.querySelectorAll('form[action="/HumanResources/DeleteHoliday"]').forEach(form => {
+    form.addEventListener('submit', (event) => {
+        const message = form.querySelector('[data-confirm-message]')?.dataset.confirmMessage || 'Bạn có chắc chắn?';
+        if (!window.confirm(message)) {
+            event.preventDefault();
+        }
+    });
+});
+</script>
+}

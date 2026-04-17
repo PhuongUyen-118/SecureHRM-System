@@ -1,0 +1,114 @@
+﻿@model SecureHRM.Models.EmployeeProfileManageViewModel
+@{
+    ViewData["Title"] = "Hồ sơ của tôi";
+}
+
+<div class="container-fluid p-0">
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden employee-profile-card">
+
+        <div class="card-header p-4 border-0"
+             style="background: linear-gradient(135deg, #1e293b 0%, #334155 100%); color: white;">
+            <div class="d-flex align-items-center gap-4">
+                <div class="position-relative">
+                    <div class="rounded-circle border border-4 border-white shadow-sm overflow-hidden bg-white d-flex align-items-center justify-content-center"
+                         style="width: 100px; height: 100px;">
+                        @if (!string.IsNullOrWhiteSpace(Model.AvatarPath))
+                        {
+                            <img src="@Model.AvatarPath" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;" />
+                        }
+                        else
+                        {
+                            <span class="fw-bold" style="font-size: 2.5rem; color: #4f46e5;">@(string.IsNullOrEmpty(Model.FullName) ? "?" : Model.FullName.Substring(0, 1).ToUpper())</span>
+                        }
+                    </div>
+                </div>
+                <div>
+                    <h3 class="fw-bold mb-1">@Model.FullName</h3>
+                    <p class="mb-0 opacity-75 small"><i class="bi bi-qr-code-scan me-1"></i> Mã nhân viên: @Model.EmployeeCode</p>
+                </div>
+                <div class="ms-auto text-end">
+                    <span class="badge bg-white text-success rounded-pill px-3 py-2 fw-bold shadow-sm"
+                          style="font-size: 0.75rem;">
+                        <i class="bi bi-check-circle-fill me-1"></i> ĐANG HOẠT ĐỘNG
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <form method="post" asp-action="SaveMyProfile" enctype="multipart/form-data">
+            <input type="hidden" asp-for="UserId" />
+            <input type="hidden" asp-for="EmployeeId" />
+
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-borderless align-middle mb-0">
+                        <tbody>
+                            <tr>
+                                <td colspan="4" class="px-4 py-3 fw-bold border-bottom" style="color: #4f46e5;">
+                                    <i class="bi bi-building me-2"></i>THÔNG TIN TỔ CHỨC
+                                </td>
+                            </tr>
+                            <tr class="bg-light-subtle">
+                                <td class="ps-4 py-3 text-muted small w-25">Phòng ban</td>
+                                <td class="fw-bold text-dark w-25">@ViewBag.DepartmentName</td>
+                                <td class="text-muted small ps-3 w-25">Chức vụ</td>
+                                <td class="fw-bold text-dark pe-4">@ViewBag.PositionName</td>
+                            </tr>
+                            <tr class="bg-light-subtle">
+                                <td class="ps-4 py-3 text-muted small">Quản lý trực tiếp</td>
+                                <td class="fw-bold text-dark">@ViewBag.ManagerName</td>
+                                <td class="text-muted small ps-3">Loại hợp đồng</td>
+                                <td class="fw-bold text-dark pe-4">@Model.ContractType</td>
+                            </tr>
+                            <tr class="bg-light-subtle border-bottom">
+                                <td class="ps-4 py-3 text-muted small">Ngày bắt đầu</td>
+                                <td class="fw-bold text-dark">@(Model.ContractStartDate != null ? Convert.ToDateTime(Model.ContractStartDate).ToString("dd/MM/yyyy") : "---")</td>
+                                <td class="text-muted small ps-3">Ngày kết thúc</td>
+                                <td class="fw-bold text-dark pe-4">@(Model.ContractEndDate.HasValue? Model.ContractEndDate.Value.ToString("dd/MM/yyyy") : "Vô thời hạn")</td>
+                            </tr>
+
+                            <tr>
+                                <td colspan="4" class="px-4 py-3 fw-bold" style="color: #4f46e5;">
+                                    <i class="bi bi-person-gear me-2"></i>THÔNG TIN CÁ NHÂN 
+                                </td>
+                                
+                            <tr>
+                                <td class="ps-4 py-3 text-muted small">Ảnh đại diện</td>
+                                <td colspan="3" class="pe-4">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <input asp-for="AvatarFile" type="file" class="form-control form-control-sm border-light-subtle w-50" accept="image/*" />
+                                        @if (!string.IsNullOrWhiteSpace(Model.AvatarPath))
+                                        {
+                                            <div class="form-check mb-0">
+                                                <input asp-for="RemoveAvatar" class="form-check-input" />
+                                                <label class="form-check-label small text-danger" asp-for="RemoveAvatar">Xóa ảnh</label>
+                                            </div>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="ps-4 py-3 text-muted small">Số CCCD</td>
+                                <td><input asp-for="NationalId" class="form-control form-control-sm border-light-subtle shadow-sm" style="font-size: 0.9rem;" /></td>
+                                <td class="text-muted small ps-3">Bằng cấp</td>
+                                <td class="pe-4"><input asp-for="Qualification" class="form-control form-control-sm border-light-subtle shadow-sm" style="font-size: 0.9rem;" /></td>
+                            </tr>
+                            <tr>
+                                <td class="ps-4 py-3 text-muted small align-top">Lịch sử công tác</td>
+                                <td colspan="3" class="pe-4 py-3">
+                                    <textarea asp-for="WorkHistory" class="form-control border-light-subtle shadow-sm" rows="5" style="font-size: 0.9rem;" placeholder="Nhập kinh nghiệm làm việc..."></textarea>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card-footer bg-white p-4 border-0 text-end">
+                <button type="submit" class="btn btn-primary px-5 rounded-pill shadow-sm" style="background-color: #4f46e5; border-color: #4f46e5;">
+                    <i class="bi bi-check-lg me-2"></i>Lưu thay đổi hồ sơ
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

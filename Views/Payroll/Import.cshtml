@@ -1,0 +1,45 @@
+﻿@{
+    ViewData["Title"] = "Import Dữ Liệu Lương";
+}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="card-header bg-primary text-white p-4 text-center border-0">
+                <i class="bi bi-file-earmark-spreadsheet-fill display-1"></i>
+                <h3 class="fw-bold mt-3">Import Dữ Liệu Excel</h3>
+            </div>
+            <div class="card-body p-5">
+                @if (ViewBag.Error != null) { <div class="alert alert-danger rounded-3 mb-4">@ViewBag.Error</div> }
+                <form method="post" enctype="multipart/form-data" id="uploadForm">
+                    @Html.AntiForgeryToken()
+                    <div class="upload-area p-5 text-center border-2 border-dashed rounded-4 mb-4 upload-area-default">
+                        <i class="bi bi-cloud-arrow-up text-primary fs-1 mb-3"></i>
+                        <h5 class="fw-bold text-dark">Kéo thả file vào đây</h5>
+                        <input type="file" name="file" id="fileInput" class="d-none" accept=".xlsx,.xls" >
+                    </div>
+                    <div id="fileInfo" class="d-none alert alert-success d-flex align-items-center"><div><div class="fw-bold" id="fileName"></div><small class="text-success">Sẵn sàng upload</small></div></div>
+                    <button type="submit" class="btn btn-primary w-100 py-3 fw-bold rounded-3 shadow-sm btn-lg mt-2"><i class="bi bi-upload me-2"></i> TIẾN HÀNH IMPORT</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+<script nonce="@(Context.Items["CspNonce"])">
+const fileInput = document.getElementById('fileInput');
+const uploadArea = document.querySelector('.upload-area');
+const fileInfo = document.getElementById('fileInfo');
+const fileName = document.getElementById('fileName');
+
+function fileSelected(input) {
+    if (input.files && input.files[0]) {
+        fileInfo.classList.remove('d-none');
+        fileName.innerText = input.files[0].name;
+        uploadArea.classList.add('upload-area-selected');
+    }
+}
+
+uploadArea?.addEventListener('click', () => fileInput?.click());
+fileInput?.addEventListener('change', () => fileSelected(fileInput));
+</script>
+}

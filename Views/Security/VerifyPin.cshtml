@@ -1,0 +1,232 @@
+﻿@{
+    ViewData["Title"] = "Xác thực PIN";
+}
+
+<style nonce="@(Context.Items["CspNonce"])">
+    .pin-verify-page {
+        min-height: calc(100vh - 120px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 12px;
+        background:
+            radial-gradient(circle at top left, rgba(13, 110, 253, 0.10), transparent 28%),
+            radial-gradient(circle at bottom right, rgba(25, 135, 84, 0.08), transparent 24%),
+            linear-gradient(180deg, #f8fbff 0%, #f3f6fb 100%);
+    }
+
+    .pin-verify-card {
+        width: 100%;
+        max-width: 520px;
+        background: rgba(255, 255, 255, 0.96);
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        border-radius: 24px;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.12);
+        overflow: hidden;
+        backdrop-filter: blur(8px);
+    }
+
+    .pin-verify-header {
+        padding: 28px 28px 18px;
+        text-align: center;
+    }
+
+    .pin-icon-wrap {
+        width: 72px;
+        height: 72px;
+        margin: 0 auto 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 20px;
+        background: linear-gradient(135deg, #0d6efd 0%, #3b82f6 100%);
+        box-shadow: 0 14px 28px rgba(13, 110, 253, 0.28);
+    }
+
+    .pin-verify-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 8px;
+        letter-spacing: -0.02em;
+    }
+
+    .pin-verify-subtitle {
+        font-size: 1rem;
+        color: #64748b;
+        max-width: 360px;
+        margin: 0 auto;
+        line-height: 1.6;
+    }
+
+    .pin-verify-body {
+        padding: 0 28px 28px;
+    }
+
+    .pin-security-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin: 18px 0 22px;
+        padding: 14px 16px;
+        border-radius: 16px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        color: #475569;
+        font-size: 0.95rem;
+    }
+
+    .pin-field-label {
+        font-weight: 600;
+        color: #0f172a;
+        margin-bottom: 10px;
+    }
+
+    .pin-input-group {
+        position: relative;
+        margin-bottom: 18px;
+    }
+
+    .pin-input-icon {
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #64748b;
+        pointer-events: none;
+    }
+
+    .pin-input {
+        height: 56px;
+        border-radius: 16px;
+        border: 1px solid #dbe3ef;
+        padding-left: 48px;
+        padding-right: 16px;
+        font-size: 1.05rem;
+        background-color: #fff;
+        transition: all 0.2s ease;
+        box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+
+    .pin-input:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.14);
+    }
+
+    .pin-submit-btn {
+        height: 56px;
+        border: 0;
+        border-radius: 16px;
+        font-size: 1rem;
+        font-weight: 600;
+        background: linear-gradient(135deg, #0d6efd 0%, #2563eb 100%);
+        box-shadow: 0 14px 30px rgba(37, 99, 235, 0.25);
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .pin-submit-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 18px 34px rgba(37, 99, 235, 0.28);
+    }
+
+    .pin-submit-btn:active {
+        transform: translateY(0);
+    }
+
+    .pin-footer-text {
+        margin-top: 14px;
+        text-align: center;
+        color: #94a3b8;
+        font-size: 0.9rem;
+    }
+
+    .pin-alert {
+        border-radius: 14px;
+        margin-bottom: 18px;
+        padding: 14px 16px;
+        border: 1px solid rgba(220, 53, 69, 0.18);
+        background: rgba(220, 53, 69, 0.08);
+        color: #b42318;
+        font-weight: 500;
+    }
+
+    @@media (max-width: 576px) {
+        .pin-verify-page {
+            min-height: auto;
+            padding: 20px 10px;
+        }
+
+        .pin-verify-header,
+        .pin-verify-body {
+            padding-left: 18px;
+            padding-right: 18px;
+        }
+
+        .pin-verify-title {
+            font-size: 1.6rem;
+        }
+    }
+</style>
+
+<div class="pin-verify-page">
+    <div class="pin-verify-card">
+        <div class="pin-verify-header">
+            <div class="pin-icon-wrap" aria-hidden="true">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M16.5 10.5V7.75C16.5 5.26472 14.4853 3.25 12 3.25C9.51472 3.25 7.5 5.26472 7.5 7.75V10.5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M6.75 10.5H17.25C18.4926 10.5 19.5 11.5074 19.5 12.75V17.25C19.5 18.4926 18.4926 19.5 17.25 19.5H6.75C5.50736 19.5 4.5 18.4926 4.5 17.25V12.75C4.5 11.5074 5.50736 10.5 6.75 10.5Z" stroke="white" stroke-width="1.8"/>
+                    <path d="M12 14.25V15.75" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <h1 class="pin-verify-title">Xác thực Zero Trust</h1>
+            <p class="pin-verify-subtitle">Vui lòng nhập mã PIN bảo mật để tiếp tục truy cập vào khu vực yêu cầu xác minh bổ sung.</p>
+        </div>
+
+        <div class="pin-verify-body">
+            @if (!string.IsNullOrWhiteSpace(ViewBag.Error as string))
+            {
+                <div class="pin-alert" role="alert">
+                    @ViewBag.Error
+                </div>
+            }
+
+            <div class="pin-security-note">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex: 0 0 20px; margin-top: 1px;">
+                    <path d="M12 3L19 6V11.5C19 16.5 15.75 20 12 21C8.25 20 5 16.5 5 11.5V6L12 3Z" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M9.5 12.5L11 14L14.5 10.5" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <div>
+                    Phiên xác thực này giúp tăng cường bảo mật cho các thao tác quan trọng như bảng lương, xuất dữ liệu và cấu hình hệ thống.
+                </div>
+            </div>
+
+            <form asp-action="VerifyPin" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+
+                <label for="pin" class="form-label pin-field-label">Mã PIN bảo mật</label>
+                <div class="pin-input-group">
+                    <span class="pin-input-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M16.5 10.5V7.75C16.5 5.26472 14.4853 3.25 12 3.25C9.51472 3.25 7.5 5.26472 7.5 7.75V10.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M6.75 10.5H17.25C18.4926 10.5 19.5 11.5074 19.5 12.75V17.25C19.5 18.4926 18.4926 19.5 17.25 19.5H6.75C5.50736 19.5 4.5 18.4926 4.5 17.25V12.75C4.5 11.5074 5.50736 10.5 6.75 10.5Z" stroke="currentColor" stroke-width="1.8"/>
+                            <path d="M12 14.25V15.75" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    <input type="password"
+                           class="form-control pin-input"
+                           id="pin"
+                           name="pin"
+                           maxlength="32"
+                           autocomplete="off"
+                           inputmode="numeric"
+                           placeholder="Nhập mã PIN của bạn"
+                           autofocus />
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 pin-submit-btn">Xác thực &amp; tiếp tục</button>
+                <div class="pin-footer-text">Mọi thao tác xác thực đều được ghi nhận để đảm bảo an toàn hệ thống.</div>
+            </form>
+        </div>
+    </div>
+</div>

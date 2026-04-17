@@ -1,0 +1,72 @@
+﻿@model SecureHRM.Models.UserUpsertViewModel
+@{ Layout = "_Layout"; }
+<div class="container mt-4" style="max-width: 700px;">
+    <div class="card border-0 shadow-lg rounded-4">
+        <div class="card-header bg-primary text-white py-3 rounded-top-4">
+            <h5 class="fw-bold m-0"><i class="bi bi-person-plus-fill me-2"></i>Thêm Nhân Sự Mới</h5>
+        </div>
+        <div class="card-body p-4">
+            <form method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Username" class="form-label fw-bold"></label>
+                        <input asp-for="Username" class="form-control" placeholder="VD: nv01">
+                        <span asp-validation-for="Username"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="FullName" class="form-label fw-bold"></label>
+                        <input asp-for="FullName" class="form-control" placeholder="Nguyễn Văn A">
+                        <span asp-validation-for="FullName"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="DepartmentId" class="form-label fw-bold">Phòng ban</label>
+                        <select asp-for="DepartmentId" class="form-select">
+                            <option value="">-- Chọn phòng --</option>
+                            @foreach (var d in ViewBag.Departments)
+                            {
+                                <option value="@d.Id">@d.Name</option>
+                            }
+                        </select>
+                        <span asp-validation-for="DepartmentId"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="RoleId" class="form-label fw-bold">Chức vụ</label>
+                        <select asp-for="RoleId" class="form-select">
+                            <option value="">-- Chọn chức vụ --</option>
+                            @foreach (var r in ViewBag.Roles)
+                            {
+                                <option value="@r.Id">@r.RoleName</option>
+                            }
+                        </select>
+                        <span asp-validation-for="RoleId"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Phone" class="form-label fw-bold">Số điện thoại</label>
+                        <input asp-for="Phone" class="form-control" placeholder="09xxxx">
+                        <span asp-validation-for="Phone"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Email" class="form-label fw-bold">Email</label>
+                        <input asp-for="Email" class="form-control" placeholder="name@company.com">
+                        <span asp-validation-for="Email"></span>
+                    </div>
+                    <div class="col-12">
+                        <div class="p-3 bg-light rounded-3 border">
+                            <label asp-for="RawSalary" class="form-label fw-bold text-success"><i class="bi bi-cash-stack me-1"></i> Lương cơ bản (VND)</label>
+                            <input asp-for="RawSalary" type="number" class="form-control border-success" min="0" step="1000">
+                            <span asp-validation-for="RawSalary"></span>
+                            <small class="text-muted fst-italic">Mật khẩu tạm thời mạnh sẽ được sinh tự động thay cho mật khẩu mặc định yếu.</small>
+                        </div>
+                    </div>
+                    <div class="col-12 mt-4 d-flex gap-2">
+                        <button class="btn btn-primary fw-bold flex-grow-1 py-2">Lưu Hồ Sơ</button>
+                        <a href="/HumanResources/EmployeeList" class="btn btn-light border fw-bold px-4">Hủy</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<partial name="_ValidationScriptsPartial" />

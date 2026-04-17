@@ -1,0 +1,154 @@
+﻿@model IEnumerable<SecureHRM.Models.Position>
+@{
+    ViewData["Title"] = "Chức vụ";
+    var form = ViewBag.PositionForm as SecureHRM.Models.PositionManageViewModel ?? new();
+    var departments = ViewBag.Departments as IEnumerable<SecureHRM.Models.Department> ?? Enumerable.Empty<SecureHRM.Models.Department>();
+}
+
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 mt-3">
+        <div>
+            <h2 class="fw-bold mb-0 text-dark">Quản lý Chức vụ</h2>
+            <p class="text-muted small mb-0">THIẾT LẬP CÁC VỊ TRÍ CÔNG TÁC VÀ ĐỊNH BIÊN NHÂN SỰ</p>
+        </div>
+        <span class="badge rounded-pill px-3 py-2 fw-bold" style="background-color: rgba(85, 81, 232, 0.1); color: #5551E8; border: 1px solid rgba(85, 81, 232, 0.2);">
+            Tổng số: @Model.Count() Chức vụ
+        </span>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 position-sticky" style="top: 20px;">
+                <div class="card-header bg-white border-0 pt-4 px-4">
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-3 me-3 d-flex align-items-center justify-content-center"
+                             style="width: 40px; height: 40px; background-color: rgba(85, 81, 232, 0.15);">
+                            <i class="bi bi-briefcase-fill text-primary"></i>
+                        </div>
+                        <h5 class="fw-bold mb-0" id="formTitle">@(form.Id > 0 ? "Cập nhật chức vụ" : "Thêm chức vụ mới")</h5>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" asp-action="SavePosition" id="posForm">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="Id" value="@form.Id" />
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small text-uppercase text-muted" style="letter-spacing: 0.5px;">Tên chức vụ</label>
+                            <input name="Name" value="@form.Name" class="form-control rounded-3 py-2 px-3 border-light-subtle bg-light bg-opacity-50"
+                                   placeholder="Ví dụ: Senior Developer" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small text-uppercase text-muted" style="letter-spacing: 0.5px;">Phòng ban trực thuộc</label>
+                            <select name="DepartmentId" class="form-select rounded-3 py-2 px-3 border-light-subtle bg-light bg-opacity-50">
+                                <option value="">-- Chọn phòng ban --</option>
+                                @foreach (var d in departments)
+                                {
+                                    <option value="@d.Id" selected="@(d.Id == form.DepartmentId)">@d.Name</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small text-uppercase text-muted" style="letter-spacing: 0.5px;">Mô tả công việc</label>
+                            <textarea name="Description" class="form-control rounded-4 border-light-subtle bg-light bg-opacity-50" rows="4"
+                                      placeholder="Mô tả ngắn gọn trách nhiệm của vị trí này...">@form.Description</textarea>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary rounded-3 py-2 fw-bold shadow-sm" style="background-color: #5551E8; border: none;">
+                                <i class="bi bi-check2-circle me-2"></i> Lưu chức vụ
+                            </button>
+                            @if (form.Id > 0)
+                            {
+                                <a href="@Url.Action("Position")" class="btn btn-link text-decoration-none text-muted small fw-bold">Hủy bỏ</a>
+                            }
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 datatable">
+                        <thead style="background-color: #f8f9fa;">
+                            <tr class="text-muted small text-uppercase">
+                                <th class="ps-4 py-3 border-0">Chức vụ & Mô tả</th>
+                                <th class="border-0">Phòng ban</th>
+                                <th class="text-end pe-4 border-0">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4 py-3">
+                                        <div class="d-flex align-items-center">
+                                            <div class="rounded-circle bg-secondary bg-opacity-10 d-flex align-items-center justify-content-center me-3"
+                                                 style="width: 42px; height: 42px;">
+                                                <i class="bi bi-person-badge text-dark fs-5"></i>
+                                            </div>
+                                            <div style="max-width: 300px;">
+                                                <div class="fw-bold text-dark">@item.Name</div>
+                                                <small class="text-muted text-truncate d-block">@(string.IsNullOrEmpty(item.Description) ? "Không có mô tả" : item.Description)</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge rounded-pill px-3 py-2 fw-bold"
+                                              style="background-color: rgba(30, 41, 59, 0.08); color: #334155;">
+                                            <i class="bi bi-layers me-1"></i> @(item.Department?.Name ?? "N/A")
+                                        </span>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <div class="btn-group shadow-sm rounded-pill overflow-hidden bg-white border">
+                                            <button type="button" class="btn btn-sm btn-white text-primary border-0 px-3 py-2 btn-edit"
+                                                    data-id="@item.Id" data-name="@item.Name"
+                                                    data-dept="@item.DepartmentId" data-desc="@item.Description" title="Sửa">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </button>
+                                            <form method="post" asp-action="DeletePosition" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@item.Id" />
+                                                <button class="btn btn-sm btn-white text-danger border-0 px-3 py-2" type="submit"
+                                                        onclick="return confirm('Xác nhận xóa chức vụ @item.Name?')" title="Xóa">
+                                                    <i class="bi bi-trash3"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script nonce="@(Context.Items["CspNonce"])">
+        // Logic gán dữ liệu lên form khi bấm Sửa
+        document.querySelectorAll('.btn-edit').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const formTitle = document.getElementById('formTitle');
+
+                formTitle.innerText = "Cập nhật chức vụ";
+                document.querySelector('input[name="Id"]').value = btn.dataset.id;
+                document.querySelector('input[name="Name"]').value = btn.dataset.name;
+                document.querySelector('select[name="DepartmentId"]').value = btn.dataset.dept;
+                document.querySelector('textarea[name="Description"]').value = btn.dataset.desc;
+
+                // Đổi màu icon header để nhận diện chế độ sửa
+                document.querySelector('.card-header .rounded-3').style.backgroundColor = "rgba(40, 167, 69, 0.15)";
+                document.querySelector('.card-header i').className = "bi bi-pencil-fill text-success";
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+    </script>
+}

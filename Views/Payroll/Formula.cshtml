@@ -1,0 +1,139 @@
+﻿@model SecureHRM.Models.PayrollFormulaViewModel
+@{
+    ViewData["Title"] = "Cấu hình Lương";
+}
+
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 mt-3">
+        <div>
+            <h2 class="fw-bold mb-0 text-dark">Cấu hình Công thức Lương</h2>
+            <p class="text-muted small mb-0 text-uppercase" style="letter-spacing: 1px;">THIẾT LẬP THAM SỐ TÍNH TOÁN VÀ CÁC KHOẢN TRÍCH THEO LƯƠNG</p>
+        </div>
+        <div class="rounded-circle bg-success bg-opacity-10 d-flex align-items-center justify-content-center"
+             style="width: 50px; height: 50px; border: 1px solid rgba(40, 167, 69, 0.2);">
+            <i class="bi bi-calculator-fill text-success fs-4"></i>
+        </div>
+    </div>
+
+    <form method="post" asp-action="SaveFormula">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+
+        <div class="row g-4">
+            <div class="col-lg-12">
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="rounded-3 me-3 d-flex align-items-center justify-content-center"
+                             style="width: 36px; height: 36px; background-color: rgba(85, 81, 232, 0.1);">
+                            <i class="bi bi-gear-wide-connected text-primary"></i>
+                        </div>
+                        <h5 class="fw-bold mb-0 text-dark">Thông số cơ bản</h5>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-uppercase text-muted">Tên cấu hình</label>
+                            <input asp-for="Name" class="form-control rounded-3 border-light-subtle bg-light bg-opacity-50 py-2" placeholder="Ví dụ: Công thức lương 2026" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small text-uppercase text-muted">Ngày công chuẩn</label>
+                            <div class="input-group">
+                                <input asp-for="StandardWorkDays" class="form-control rounded-start-3 border-light-subtle bg-light bg-opacity-50 py-2" />
+                                <span class="input-group-text bg-white border-light-subtle text-muted small">Ngày</span>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small text-uppercase text-muted">Hệ số OT</label>
+                            <div class="input-group">
+                                <input asp-for="OvertimeRate" class="form-control rounded-start-3 border-light-subtle bg-light bg-opacity-50 py-2" />
+                                <span class="input-group-text bg-white border-light-subtle text-muted small">x Lương</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="rounded-3 me-3 d-flex align-items-center justify-content-center"
+                             style="width: 36px; height: 36px; background-color: rgba(40, 167, 69, 0.1);">
+                            <i class="bi bi-cash-stack text-success"></i>
+                        </div>
+                        <h5 class="fw-bold mb-0 text-dark">Phụ cấp & Thưởng</h5>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-uppercase text-muted">PC Ăn trưa</label>
+                            <input asp-for="LunchAllowance" class="form-control rounded-3 border-light-subtle bg-light bg-opacity-50" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-uppercase text-muted">PC Xăng xe</label>
+                            <input asp-for="FuelAllowance" class="form-control rounded-3 border-light-subtle bg-light bg-opacity-50" />
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label fw-bold small text-uppercase text-muted">Thưởng chuyên cần</label>
+                            <input asp-for="AttendanceBonus" class="form-control rounded-3 border-light-subtle bg-light bg-opacity-50" />
+                        </div>
+                        <div class="col-md-12 pt-2">
+                            <div class="form-check form-switch custom-switch">
+                                <input asp-for="IsDefault" class="form-check-input" type="checkbox" role="switch">
+                                <label class="form-check-label fw-bold text-dark ms-2" asp-for="IsDefault">Đặt làm cấu hình mặc định cho hệ thống</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="rounded-3 me-3 d-flex align-items-center justify-content-center"
+                             style="width: 36px; height: 36px; background-color: rgba(220, 53, 69, 0.1);">
+                            <i class="bi bi-shield-lock-fill text-danger"></i>
+                        </div>
+                        <h5 class="fw-bold mb-0 text-dark">Bảo hiểm & Thuế (%)</h5>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-uppercase text-muted">BHXH (Tỷ lệ %)</label>
+                            <input asp-for="BhxhRate" class="form-control rounded-3 border-light-subtle bg-light bg-opacity-50" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-uppercase text-muted">BHYT (Tỷ lệ %)</label>
+                            <input asp-for="BhytRate" class="form-control rounded-3 border-light-subtle bg-light bg-opacity-50" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-uppercase text-muted">BHTN (Tỷ lệ %)</label>
+                            <input asp-for="BhtnRate" class="form-control rounded-3 border-light-subtle bg-light bg-opacity-50" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-uppercase text-muted">Thuế PIT (Trung bình %)</label>
+                            <input asp-for="PitRate" class="form-control rounded-3 border-light-subtle bg-light bg-opacity-50" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 mt-4 mb-5 text-end">
+                <hr class="opacity-10 mb-4">
+                <button type="button" class="btn btn-link text-decoration-none text-muted fw-bold me-3">Hủy bỏ</button>
+                <button type="submit" class="btn btn-primary rounded-pill px-5 py-3 fw-bold shadow-sm" style="background-color: #5551E8; border: none;">
+                    <i class="bi bi-cloud-check me-2"></i> LƯU CẤU HÌNH LƯƠNG
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<style>
+    .custom-switch .form-check-input {
+        width: 3em;
+        height: 1.5em;
+        cursor: pointer;
+    }
+
+        .custom-switch .form-check-input:checked {
+            background-color: #5551E8;
+            border-color: #5551E8;
+        }
+</style>

@@ -1,0 +1,209 @@
+﻿@model SecureHRM.Models.LeaveRequestPageViewModel
+@{
+    ViewData["Title"] = "Nghỉ phép";
+
+    string BadgeClass(string status) => status switch
+    {
+        "Approved" => "bg-success-subtle text-success border border-success-subtle",
+        "Rejected" => "bg-danger-subtle text-danger border border-danger-subtle",
+        _ => "bg-warning-subtle text-warning border border-warning-subtle"
+    };
+
+    string LeaveTypeName(string leaveType) => leaveType switch
+    {
+        "Annual" => "Nghỉ phép năm",
+        "Sick" => "Nghỉ ốm",
+        "Unpaid" => "Nghỉ không lương",
+        "Remote" => "Làm việc từ xa",
+        _ => leaveType
+    };
+}
+
+<div class="row g-4 animate__animated animate__fadeIn">
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-white border-0 pt-4 px-4">
+                <h5 class="fw-bold mb-1"><i class="bi bi-calendar2-plus me-2 text-primary"></i>Tạo đơn nghỉ phép</h5>
+                <p class="text-muted small mb-0">Gửi yêu cầu nghỉ phép để bộ phận quản lý xét duyệt.</p>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" action="/HumanResources/LeaveRequests">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Form.FromDate" class="form-label fw-semibold">Từ ngày</label>
+                        <input asp-for="Form.FromDate" class="form-control rounded-3" type="date" />
+                        <span asp-validation-for="Form.FromDate" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Form.ToDate" class="form-label fw-semibold">Đến ngày</label>
+                        <input asp-for="Form.ToDate" class="form-control rounded-3" type="date" />
+                        <span asp-validation-for="Form.ToDate" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Form.LeaveType" class="form-label fw-semibold">Loại nghỉ</label>
+                        <select asp-for="Form.LeaveType" class="form-select rounded-3">
+                            <option value="Annual">Nghỉ phép năm</option>
+                            <option value="Sick">Nghỉ ốm</option>
+                            <option value="Unpaid">Nghỉ không lương</option>
+                            <option value="Remote">Làm việc từ xa</option>
+                        </select>
+                        <span asp-validation-for="Form.LeaveType" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Form.Reason" class="form-label fw-semibold">Lý do</label>
+<textarea asp-for="Form.Reason" class="form-control rounded-3" rows="4" placeholder="Mô tả ngắn gọn lý do nghỉ"></textarea>
+                        <span asp-validation-for="Form.Reason" class="text-danger small"></span>
+                    </div>
+
+                    <button class="btn btn-primary w-100 py-2 fw-bold rounded-3 shadow-sm">
+                        <i class="bi bi-send me-2"></i>Gửi yêu cầu
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h4 class="fw-bold mb-1">Danh sách nghỉ phép</h4>
+                <p class="text-muted mb-0 small">@(Model.CanApprove ? "Quản lý đơn toàn hệ thống." : "Theo dõi đơn của bạn.")</p>
+            </div>
+            <span class="badge bg-white text-dark border px-3 py-2 rounded-pill shadow-sm">Chờ duyệt: @Model.PendingCount</span>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0 datatable-custom">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4">Nhân viên</th>
+                            <th>Thời gian</th>
+                            <th>Loại nghỉ</th>
+                            <th>Trạng thái</th>
+                            <th>Lý do</th>
+                            @if (Model.CanApprove)
+                            {
+                                <th class="text-end pe-4">Xử lý</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Items.Any())
+                        {
+                            foreach (var item in Model.Items)
+                            {
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="fw-bold text-dark">@item.EmployeeName</div>
+                                        <small class="text-muted">@item.DepartmentName</small>
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold small">@item.FromDate.ToString("dd/MM/yy") - @item.ToDate.ToString("dd/MM/yy")</div>
+                                        <small class="text-primary">@item.TotalDays ngày</small>
+                                    </td>
+                                    <td><span class="small">@LeaveTypeName(item.LeaveType)</span></td>
+                                    <td><span class="badge rounded-pill @BadgeClass(item.Status)">@item.Status</span></td>
+                                    <td class="small text-muted">@(string.IsNullOrWhiteSpace(item.Reason) ? "—" : item.Reason)</td>
+                                    @if (Model.CanApprove)
+                                    {
+                                        <td class="text-end pe-4">
+                                            @if (item.Status == "Pending")
+                                            {
+                                                <div class="d-flex gap-2 justify-content-end">
+                                                    <form method="post" action="/HumanResources/ApproveLeave" class="d-inline">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="id" value="@item.Id" />
+                                                        <button type="submit" class="btn btn-sm btn-success rounded-pill px-3">Duyệt</button>
+                                                    </form>
+
+                                                    <button type="button"
+                                                            data-id="@item.Id"
+                                                            class="btn btn-sm btn-outline-danger rounded-pill px-2 btn-reject-leave">
+                                                        Từ chối
+                                                    </button>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted small italic">Đã xử lý</span>
+                                            }
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="@(Model.CanApprove ? 6 : 5)" class="text-center py-5 text-muted">
+                                    <i class="bi bi-inbox fs-2 d-block mb-2 opacity-50"></i>
+                                    Chưa có đơn nghỉ phép nào.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script nonce="@(Context.Items["CspNonce"])">
+        document.addEventListener('DOMContentLoaded', function () {
+           
+            document.querySelectorAll('.btn-reject-leave').forEach(button => {
+                button.addEventListener('click', function () {
+                    const id = this.getAttribute('data-id');
+                    rejectLeave(id);
+                });
+            });
+        });
+
+               function rejectLeave(id) {
+            Swal.fire({
+                title: 'Từ chối nghỉ phép',
+                text: 'Vui lòng nhập lý do từ chối:',
+                input: 'textarea',
+                inputPlaceholder: 'Nhập lý do tại đây...',
+                showCancelButton: true,
+                confirmButtonText: 'Xác nhận từ chối',
+                cancelButtonText: 'Hủy bỏ',
+                confirmButtonColor: '#dc3545', // Màu đỏ danger
+                inputValidator: (value) => {
+                    if (!value || value.trim() === "") {
+                        return 'Bạn bắt buộc phải nhập lý do!';
+                    }
+                },
+                
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const reason = result.value;
+
+                    let form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = '/HumanResources/RejectLeave';
+
+                    let token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+                    form.innerHTML = `
+                        <input type="hidden" name="id" value="${id}">
+                        <input type="hidden" name="reason" value="${reason}">
+                        <input type="hidden" name="__RequestVerificationToken" value="${token}">
+                    `;
+
+                    document.body.appendChild(form);
+                    form.submit();
+                }
+            });
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+}
+
+<partial name="_ValidationScriptsPartial" />

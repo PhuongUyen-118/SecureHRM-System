@@ -1,0 +1,153 @@
+﻿@model IEnumerable<SecureHRM.Models.AttendanceRequest>
+@{
+    ViewData["Title"] = "Overtime Ledger";
+}
+
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 mt-3">
+        <div>
+            <h2 class="fw-bold mb-0">Overtime Ledger</h2>
+            <p class="text-muted small">THEO DÕI VÀ YÊU CẦU GIỜ PHỤC VỤ BỔ SUNG</p>
+        </div>
+        <button class="btn btn-dark rounded-pill px-4 py-2 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#modalOT">
+            <i class="bi bi-plus-lg me-2"></i> YÊU CẦU LÀM THÊM GIỜ
+        </button>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 d-flex flex-row align-items-center">
+                <div class="rounded-4 me-3 d-flex align-items-center justify-content-center"
+                     style="width: 56px; height: 56px; background-color: rgba(255, 193, 7, 0.15);">
+                    <i class="bi bi-clock-history text-warning fs-4"></i>
+                </div>
+                <div>
+                    <small class="text-uppercase text-muted fw-bold" style="font-size: 0.65rem;">Đang chờ xem xét</small>
+                    <h3 class="fw-bold mb-0">@Model.Count(x => x.Status == "Pending")</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 d-flex flex-row align-items-center">
+                <div class="rounded-4 me-3 d-flex align-items-center justify-content-center"
+                     style="width: 56px; height: 56px; background-color: rgba(40, 167, 69, 0.15);">
+                    <i class="bi bi-check-circle text-success fs-4"></i>
+                </div>
+                <div>
+                    <small class="text-uppercase text-muted fw-bold" style="font-size: 0.65rem;">Tổng số được phê duyệt</small>
+                    <h3 class="fw-bold mb-0">@Model.Count(x => x.Status == "Approved")</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 d-flex flex-row align-items-center">
+                <div class="rounded-4 me-3 d-flex align-items-center justify-content-center"
+                     style="width: 56px; height: 56px; background-color: rgba(85, 81, 232, 0.15);">
+                    <i class="bi bi-calendar-check text-primary fs-4"></i>
+                </div>
+                <div>
+                    <small class="text-uppercase text-muted fw-bold" style="font-size: 0.65rem;">Số giờ đã ghi (Approved)</small>
+                    <h3 class="fw-bold mb-0">@Model.Where(x => x.Status == "Approved").Sum(x => x.Hours).ToString("0.00")</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4 text-muted text-uppercase small" style="font-size: 0.65rem;">Ngày</th>
+                        <th class="text-center text-muted text-uppercase small" style="font-size: 0.65rem;">Số giờ</th>
+                        <th class="text-muted text-uppercase small" style="font-size: 0.65rem;">Mục đích nhiệm vụ</th>
+                        <th class="pe-4 text-end text-muted text-uppercase small" style="font-size: 0.65rem;">Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="ps-4 py-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded-3 me-3 d-flex align-items-center justify-content-center"
+                                         style="width: 40px; height: 40px; background-color: rgba(85, 81, 232, 0.12);">
+                                        <i class="bi bi-calendar4-event text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold text-dark">@item.RequestDate.ToString("dd MMMM, yyyy")</div>
+                                        <small class="text-muted" style="font-size: 0.7rem;">@item.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss")</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="text-center">
+                                <span class="fw-bold">@item.Hours.ToString("0.00")</span> <small class="text-muted">Giờ</small>
+                            </td>
+                            <td>
+                                <span class="text-muted small">@item.Reason</span>
+                            </td>
+                            <td class="pe-4 text-end">
+                                @if (item.Status == "Approved")
+                                {
+                                    <span class="badge rounded-pill px-3 py-2 fw-bold" style="background-color: rgba(40, 167, 69, 0.1); color: #28a745; border: 1px solid rgba(40, 167, 69, 0.2); font-size: 0.65rem;">ĐƯỢC PHÊ DUYỆT</span>
+                                }
+                                else if (item.Status == "Pending")
+                                {
+                                    <span class="badge rounded-pill px-3 py-2 fw-bold" style="background-color: rgba(255, 193, 7, 0.1); color: #ffc107; border: 1px solid rgba(255, 193, 7, 0.2); font-size: 0.65rem;">ĐANG XỬ LÝ</span>
+                                }
+                                else
+                                {
+                                    <span class="badge rounded-pill px-3 py-2 fw-bold" style="background-color: rgba(220, 53, 69, 0.1); color: #dc3545; border: 1px solid rgba(220, 53, 69, 0.2); font-size: 0.65rem;">BỊ TỪ CHỐI</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalOT" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-5 shadow-lg">
+            <div class="modal-body p-5">
+                <h4 class="fw-bold text-uppercase mb-1">Yêu cầu OT mới</h4>
+                <p class="text-muted small mb-5">GỬI GIỜ PHỤC VỤ BỔ SUNG CỦA BẠN</p>
+
+                <form asp-action="AttendanceRequests" method="post">
+                    <input type="hidden" name="Form.RequestType" value="Overtime" />
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small text-uppercase" style="font-size: 0.7rem;">Ngày hậu cần</label>
+                        <input type="date" name="Form.RequestDate" class="form-control rounded-3 py-2 px-3 border-0 bg-light" required />
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-uppercase" style="font-size: 0.7rem;">Số giờ làm thêm</label>
+                            <input type="number" step="0.5" name="Form.Hours" class="form-control rounded-3 py-2 px-3 border-0 bg-light" placeholder="0.0" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-uppercase" style="font-size: 0.7rem;">Phụ cấp (nếu có)</label>
+                            <select name="Form.IsPaid" class="form-select rounded-3 py-2 px-3 border-0 bg-light">
+                                <option value="true">Có trả lương</option>
+                                <option value="false">Không trả lương</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-5">
+                        <label class="form-label fw-bold small text-uppercase" style="font-size: 0.7rem;">Mô tả nhiệm vụ và mục tiêu</label>
+                        <textarea name="Form.Reason" class="form-control rounded-4 border-0 bg-light" rows="4" placeholder="Những hậu cần nào đang được xử lý?"></textarea>
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-center gap-4 pt-3">
+                        <button type="button" class="btn btn-link text-decoration-none text-muted fw-bold text-uppercase small" data-bs-dismiss="modal">Hủy bỏ</button>
+                        <button type="submit" class="btn btn-primary rounded-4 px-5 py-3 fw-bold text-uppercase shadow-sm" style="background-color: #5551E8; border: none; letter-spacing: 1px; font-size: 0.85rem;">Gửi yêu cầu</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

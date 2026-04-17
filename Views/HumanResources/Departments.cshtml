@@ -1,0 +1,152 @@
+﻿@model IEnumerable<SecureHRM.Models.Department>
+@{
+    ViewData["Title"] = "Phòng ban";
+    var form = ViewBag.DepartmentForm as SecureHRM.Models.DepartmentManageViewModel ?? new SecureHRM.Models.DepartmentManageViewModel();
+}
+
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 mt-3">
+        <div>
+            <h2 class="fw-bold mb-0 text-dark">Sơ đồ Tổ chức</h2>
+            <p class="text-muted small mb-0">QUẢN LÝ CƠ CẤU PHÒNG BAN VÀ PHÂN BỔ NHÂN SỰ</p>
+        </div>
+        <span class="badge rounded-pill px-3 py-2 fw-bold" style="background-color: rgba(85, 81, 232, 0.1); color: #5551E8; border: 1px solid rgba(85, 81, 232, 0.2);">
+            Tổng số: @Model.Count() Phòng ban
+        </span>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 position-sticky" style="top: 20px;">
+                <div class="card-header bg-white border-0 pt-4 px-4">
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-3 me-3 d-flex align-items-center justify-content-center"
+                             style="width: 40px; height: 40px; background-color: rgba(85, 81, 232, 0.15);">
+                            <i class="bi bi-plus-circle-fill text-primary"></i>
+                        </div>
+                        <h5 class="fw-bold mb-0" id="formTitle">Thêm phòng ban</h5>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" action="/HumanResources/SaveDepartment" id="deptForm">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="Id" value="@form.Id" />
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small text-uppercase text-muted" style="letter-spacing: 0.5px;">Tên phòng ban</label>
+                            <input name="Name" value="@form.Name" class="form-control rounded-3 py-2 px-3 border-light-subtle bg-light bg-opacity-50"
+                                   placeholder="Ví dụ: Phòng Kỹ thuật" required />
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary rounded-3 py-2 fw-bold shadow-sm" style="background-color: #5551E8; border: none;">
+                                <i class="bi bi-save2 me-2"></i> Lưu thay đổi
+                            </button>
+                            <button type="button" id="btnReset" class="btn btn-link text-decoration-none text-muted small fw-bold" style="display: @(form.Id > 0 ? "block" : "none")">
+                                Hủy cập nhật
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead style="background-color: #f8f9fa;">
+                            <tr class="text-muted small text-uppercase">
+                                <th class="ps-4 py-3 border-0">Thông tin phòng ban</th>
+                                <th class="border-0">Nhân sự</th>
+                                <th class="text-end pe-4 border-0">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4 py-3">
+                                        <div class="d-flex align-items-center">
+                                            <div class="rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm"
+                                                 style="width: 45px; height: 45px; background-color: rgba(85, 81, 232, 0.12); border: 1px solid rgba(85, 81, 232, 0.1);">
+                                                <i class="bi bi-building text-primary fs-5"></i>
+                                            </div>
+                                            <div>
+                                                <div class="fw-bold text-dark mb-0" style="font-size: 0.95rem;">@item.Name</div>
+                                                <small class="text-muted" style="font-size: 0.75rem;">Mã: #DEPT-@item.Id</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <span class="badge rounded-pill px-3 py-2 fw-bold"
+                                                  style="background-color: rgba(30, 41, 59, 0.08); color: #334155; border: 1px solid rgba(30, 41, 59, 0.05);">
+                                                <i class="bi bi-people-fill me-1 text-secondary"></i> @item.Users.Count Nhân sự
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <div class="btn-group shadow-sm rounded-pill overflow-hidden bg-white border border-light-subtle">
+                                            <button type="button" class="btn btn-sm btn-white text-primary border-0 px-3 py-2 hover-edit"
+                                                    data-id="@item.Id" data-name="@item.Name" data-action="edit-department" title="Chỉnh sửa">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </button>
+                                            <div class="vr my-2" style="width: 1px; background-color: #eee;"></div> <form method="post" action="/HumanResources/DeleteDepartment" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@item.Id" />
+                                                <button class="btn btn-sm btn-white text-danger border-0 px-3 py-2 hover-delete" type="submit"
+                                                        data-confirm-message="Xóa phòng @item.Name?" title="Xóa">
+                                                    <i class="bi bi-trash3"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script nonce="@(Context.Items["CspNonce"])">
+        // Logic chỉnh sửa phòng ban
+        document.querySelectorAll('[data-action="edit-department"]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const formTitle = document.getElementById('formTitle');
+                const btnReset = document.getElementById('btnReset');
+
+                formTitle.innerText = "Cập nhật phòng ban";
+                btnReset.style.display = "block";
+
+                document.querySelector('input[name="Id"]').value = btn.dataset.id;
+                document.querySelector('input[name="Name"]').value = btn.dataset.name;
+
+                // Highlight form
+                document.querySelector('.card-header .rounded-3').style.backgroundColor = "rgba(40, 167, 69, 0.15)";
+                document.querySelector('.card-header i').className = "bi bi-pencil-fill text-success";
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+
+        // Reset Form
+        document.getElementById('btnReset')?.addEventListener('click', function() {
+            window.location.href = window.location.pathname;
+        });
+
+        // Xác nhận xóa bằng SweetAlert2 (Nếu dự án đã cài đặt) hoặc Confirm mặc định
+        document.querySelectorAll('form[action="/HumanResources/DeleteDepartment"]').forEach(form => {
+            form.addEventListener('submit', (event) => {
+                const message = form.querySelector('[data-confirm-message]')?.dataset.confirmMessage || 'Bạn có chắc chắn?';
+                if (!window.confirm(message)) {
+                    event.preventDefault();
+                }
+            });
+        });
+    </script>
+}

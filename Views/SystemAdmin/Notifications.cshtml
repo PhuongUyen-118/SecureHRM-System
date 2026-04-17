@@ -1,0 +1,131 @@
+﻿@model SecureHRM.Models.NotificationPageViewModel
+@{
+    ViewData["Title"] = "Quản lý Thông báo";
+}
+
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 mt-3">
+        <div>
+            <h2 class="fw-bold mb-0 text-dark">Trung tâm Thông báo</h2>
+            <p class="text-muted small mb-0 text-uppercase" style="letter-spacing: 1px;">PHÁT HÀNH TIN TỨC VÀ ĐIỀU HÀNH NỘI BỘ HỆ THỐNG</p>
+        </div>
+        <div class="rounded-circle bg-warning bg-opacity-10 d-flex align-items-center justify-content-center border"
+             style="width: 50px; height: 50px; border-color: rgba(255, 193, 7, 0.2) !important;">
+            <i class="bi bi-megaphone-fill text-warning fs-4"></i>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 position-sticky" style="top: 20px;">
+                <div class="card-header bg-white border-0 pt-4 px-4">
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-3 me-3 d-flex align-items-center justify-content-center"
+                             style="width: 40px; height: 40px; background-color: rgba(85, 81, 232, 0.1);">
+                            <i class="bi bi-pencil-square text-primary"></i>
+                        </div>
+                        <h5 class="fw-bold mb-0">Soạn thảo tin mới</h5>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" action="/SystemAdmin/Notifications">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small text-uppercase text-muted" style="letter-spacing: 0.5px;">Tiêu đề thông báo</label>
+                            <input asp-for="Form.Title" class="form-control rounded-3 border-light-subtle bg-light bg-opacity-50 py-2" placeholder="Nhập tiêu đề ngắn gọn..." />
+                            <span asp-validation-for="Form.Title" class="text-danger x-small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small text-uppercase text-muted" style="letter-spacing: 0.5px;">Nội dung chi tiết</label>
+                            <textarea asp-for="Form.Message" class="form-control rounded-4 border-light-subtle bg-light bg-opacity-50" rows="5" placeholder="Nội dung thông báo đến nhân viên..."></textarea>
+                            <span asp-validation-for="Form.Message" class="text-danger x-small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small text-uppercase text-muted" style="letter-spacing: 0.5px;">Đối tượng tiếp nhận</label>
+                            <select asp-for="Form.AudienceRole" class="form-select rounded-3 border-light-subtle bg-light bg-opacity-50 py-2">
+                                <option value="All">📢 Tất cả người dùng</option>
+                                <option value="Admin">🛡️ Quản trị viên (Admin)</option>
+                                <option value="HR">👤 Nhân sự (HR)</option>
+                                <option value="KeToan">💰 Kế toán</option>
+                                <option value="NhanVien">👥 Nhân viên</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 rounded-pill py-3 fw-bold shadow-sm" style="background-color: #5551E8; border: none;">
+                            <i class="bi bi-send-fill me-2"></i> PHÁT HÀNH THÔNG BÁO
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5">
+                <div class="card-header bg-light border-0 py-3 px-4">
+                    <h6 class="fw-bold mb-0 text-dark small text-uppercase" style="letter-spacing: 1px;">Lịch sử gửi tin</h6>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr class="text-muted small text-uppercase">
+                                    <th class="ps-4 py-3 border-0">Nội dung thông báo</th>
+                                    <th class="border-0">Đối tượng</th>
+                                    <th class="border-0 text-end pe-4">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Items)
+                                {
+                                    <tr>
+                                        <td class="ps-4 py-3">
+                                            <div class="fw-bold text-dark mb-1">@item.Title</div>
+                                            <div class="small text-muted text-truncate" style="max-width: 280px;" title="@item.Message">@item.Message</div>
+                                            <div class="mt-1" style="font-size: 0.7rem; color: #adb5bd;">
+                                                <i class="bi bi-clock me-1"></i> @item.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge rounded-pill px-3 py-2 bg-light text-dark border fw-normal" style="font-size: 0.7rem;">
+                                                @item.AudienceRole
+                                            </span>
+                                        </td>
+                                        <td class="pe-4 text-end">
+                                            <form method="post" action="/SystemAdmin/ToggleNotification/@item.Id">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@item.Id" />
+
+                                                @if (item.IsActive)
+                                                {
+                                                    <button type="submit" class="btn btn-sm rounded-pill px-3 fw-bold shadow-sm"
+                                                            style="background-color: rgba(40, 167, 69, 0.1); color: #28a745; border: 1px solid rgba(40, 167, 69, 0.2); font-size: 0.65rem;">
+                                                        <i class="bi bi-eye-fill me-1"></i> ĐANG BẬT
+                                                    </button>
+                                                }
+                                                else
+                                                {
+                                                    <button type="submit" class="btn btn-sm rounded-pill px-3 fw-bold"
+                                                            style="background-color: rgba(108, 117, 125, 0.1); color: #6c757d; border: 1px solid rgba(108, 117, 125, 0.2); font-size: 0.65rem;">
+                                                        <i class="bi bi-eye-slash-fill me-1"></i> ĐÃ TẮT
+                                                    </button>
+                                                }
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

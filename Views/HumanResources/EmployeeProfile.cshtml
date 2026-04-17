@@ -1,0 +1,134 @@
+﻿@model SecureHRM.Models.EmployeeProfileManageViewModel
+@{
+    var departments = ViewBag.Departments as IEnumerable<SecureHRM.Models.Department> ?? Enumerable.Empty<SecureHRM.Models.Department>();
+    var positions = ViewBag.Positions as IEnumerable<SecureHRM.Models.Position> ?? Enumerable.Empty<SecureHRM.Models.Position>();
+    var managers = ViewBag.Managers as IEnumerable<SecureHRM.Models.Employee> ?? Enumerable.Empty<SecureHRM.Models.Employee>();
+}
+
+<div class="card card-hover p-4 employee-profile-card">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-0">Hồ sơ nhân sự chi tiết</h3>
+            
+        </div>
+        <a href="/HumanResources/EmployeeList" class="btn btn-light border">Quay lại</a>
+    </div>
+
+    <form method="post" asp-action="SaveEmployeeProfile" enctype="multipart/form-data">
+        <input type="hidden" asp-for="UserId" />
+        <input type="hidden" asp-for="EmployeeId" />
+
+        <div class="row g-4">
+            <div class="col-12">
+                <div class="employee-avatar-panel d-flex align-items-center gap-3">
+                    <div class="employee-avatar employee-avatar-sm">
+                        @if (!string.IsNullOrWhiteSpace(Model.AvatarPath))
+                        {
+                            <img src="@Model.AvatarPath" alt="Avatar @Model.FullName" class="employee-avatar-image" />
+                        }
+                        else
+                        {
+                            <span>@((!string.IsNullOrWhiteSpace(Model.FullName) ? Model.FullName : Model.EmployeeCode).Trim().Substring(0, 1).ToUpper())</span>
+                        }
+                    </div>
+
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold fs-5">@Model.FullName</div>
+                        <div class="text-muted mb-3">Tải lên avatar thật để hiển thị ở danh sách nhân sự và hồ sơ.</div>
+
+                        <label class="form-label">Avatar nhân sự</label>
+                        <input asp-for="AvatarFile"
+                               class="form-control"
+                               type="file"
+                               accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+                        <div class="form-text">Hỗ trợ JPG, PNG, WEBP. Dung lượng tối đa 2MB.</div>
+
+                        @if (!string.IsNullOrWhiteSpace(Model.AvatarPath))
+                        {
+                            <div class="form-check mt-2">
+                                <input asp-for="RemoveAvatar" class="form-check-input" />
+                                <label asp-for="RemoveAvatar" class="form-check-label">Xóa avatar hiện tại</label>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Mã nhân viên</label>
+                <input asp-for="EmployeeCode" class="form-control" />
+            </div>
+
+            <div class="col-md-8">
+                <label class="form-label">Họ và tên</label>
+                <input asp-for="FullName" class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Phòng ban</label>
+                <select asp-for="DepartmentId" class="form-select">
+                    @foreach (var d in departments)
+                    {
+                        <option value="@d.Id">@d.Name</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Chức vụ</label>
+                <select asp-for="PositionId" class="form-select">
+                    <option value="">-- Chọn --</option>
+                    @foreach (var p in positions)
+                    {
+                        <option value="@p.Id">@p.Name</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Quản lý trực tiếp</label>
+                <select asp-for="ManagerId" class="form-select">
+                    <option value="">-- Chọn --</option>
+                    @foreach (var m in managers)
+                    {
+                        <option value="@m.Id">@m.FullName</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Loại hợp đồng</label>
+                <input asp-for="ContractType" class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Ngày bắt đầu HĐ</label>
+                <input asp-for="ContractStartDate" class="form-control" type="date" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Ngày kết thúc HĐ</label>
+                <input asp-for="ContractEndDate" class="form-control" type="date" />
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Bằng cấp</label>
+                <input asp-for="Qualification" class="form-control" />
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">CCCD / số định danh</label>
+                <input asp-for="NationalId" class="form-control" />
+            </div>
+
+            <div class="col-12">
+                <label class="form-label">Lịch sử công tác</label>
+                <textarea asp-for="WorkHistory" class="form-control" rows="5"></textarea>
+            </div>
+        </div>
+
+        <div class="mt-4 text-end">
+            <button class="btn btn-primary px-4">Lưu hồ sơ</button>
+        </div>
+    </form>
+</div>

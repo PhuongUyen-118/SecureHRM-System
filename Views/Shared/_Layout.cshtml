@@ -1,0 +1,625 @@
+﻿@using System.Text.Json
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    var antiforgeryToken = Antiforgery.GetAndStoreTokens(Context).RequestToken;
+    string? successMessage = TempData["Success"]?.ToString();
+    string? errorMessage = TempData["Error"]?.ToString() ?? ViewBag.Error as string ?? ViewBag.Error?.ToString();
+    var cspNonce = Context.Items["CspNonce"]?.ToString();
+}
+@using System.Security.Claims
+@{
+    var avatar = User.FindFirst("AvatarPath")?.Value;
+    var fullName = User.FindFirst("FullName")?.Value ?? User.Identity?.Name ?? "User";
+    var role = User.FindFirst(ClaimTypes.Role)?.Value ?? "";
+    var firstLetter = fullName.Trim().Substring(0, 1).ToUpper();
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="@antiforgeryToken" />
+    <meta name="app-success-message" content="@successMessage" />
+    <meta name="app-error-message" content="@errorMessage" />
+    <title>SecureHRM | Enterprise System</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <script nonce="@cspNonce">
+        (function () {
+            const savedScrollTop = sessionStorage.getItem("sidebarScrollTop");
+            window.__sidebarScrollTop = savedScrollTop !== null ? parseInt(savedScrollTop, 10) : 0;
+        })();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style nonce="@cspNonce">
+        :root {
+            --primary: #4f46e5;
+            --bg-light: #f8fafc;
+            --sidebar-w: 260px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-light);
+            color: #334155;
+        }
+
+        .sidebar {
+            width: var(--sidebar-w);
+            height: 100vh;
+            position: fixed;
+            background: white;
+            border-right: 1px solid #e2e8f0;
+            padding: 20px;
+            z-index: 99;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+            .sidebar.sidebar-restoring {
+                visibility: hidden;
+            }
+
+        .main-content {
+            margin-left: var(--sidebar-w);
+            padding: 30px;
+        }
+
+        .nav-link {
+            color: #64748b;
+            font-weight: 600;
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 5px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+            .nav-link:hover,
+            .nav-link.active {
+                background: #eff6ff;
+                color: var(--primary);
+            }
+
+            .nav-link i {
+                margin-right: 12px;
+                font-size: 1.1rem;
+            }
+
+        .card-hover {
+            border: none;
+            border-radius: 16px;
+            background: white;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+            .card-hover:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+            }
+
+        .table thead th {
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            color: #94a3b8;
+            letter-spacing: 0.5px;
+        }
+
+        .badge {
+            font-weight: 600;
+            padding: 0.5em 0.8em;
+        }
+
+        .topbar-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 24px;
+        }
+
+        .notification-menu {
+            min-width: 380px;
+            max-width: 420px;
+            max-height: 420px;
+            overflow-y: auto;
+        }
+
+        .notification-item {
+            border-bottom: 1px solid #e2e8f0;
+            padding: 12px 14px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+            .notification-item:hover {
+                background-color: #f8fafc;
+            }
+
+            .notification-item:last-child {
+                border-bottom: none;
+            }
+    </style>
+</head>
+<body>
+
+    @if (User.Identity?.IsAuthenticated == true && !Context.Request.Path.Value.Contains("VerifyOTP"))
+    {
+        <div id="sidebarMenu" class="sidebar sidebar-restoring d-flex flex-column shadow-sm">
+            <div class="d-flex align-items-center mb-5 px-2">
+                <div class="bg-primary text-white rounded-3 p-2 me-2">
+                    <i class="bi bi-shield-check fs-4"></i>
+                </div>
+                <span class="fs-4 fw-bold text-dark">Secure<span class="text-primary">HRM</span></span>
+            </div>
+            <div class="d-flex align-items-center gap-2 px-2 mb-4">
+                <div class="employee-avatar employee-avatar-sm">
+                    @if (!string.IsNullOrWhiteSpace(avatar))
+                    {
+                        <img src="@avatar" alt="Avatar @fullName" class="employee-avatar-image" />
+                    }
+                    else
+                    {
+                        <div class="bg-primary text-white rounded-circle d-flex justify-content-center align-items-center" style="width: 40px; height: 40px;">
+                            <span class="fw-bold">@firstLetter</span>
+                        </div>
+                    }
+                </div>
+
+
+                <div class="d-flex flex-column">
+                    <span class="fw-semibold text-dark">@fullName</span>
+                    <small class="text-muted">@role</small>
+                </div>
+            </div>
+
+            <nav class="nav flex-column mb-auto custom-sidebar-nav">
+                <small class="text-uppercase text-muted fw-bold mb-3 px-3 menu-section-label">MAIN MENU</small>
+
+                <a href="/Home/Index" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" ? "active" : "")">
+                    <i class="bi bi-grid-fill"></i> Tổng Quan
+                </a>
+
+                <a href="/HumanResources/Attendance" class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Attendance" ? "active" : "")">
+                    <i class="bi bi-fingerprint"></i> Chấm Công
+                </a>
+
+                @if (User.IsInRole("NhanVien"))
+                {
+                    <div class="my-3 border-top"></div>
+                    <small class="text-uppercase text-muted fw-bold mb-3 px-3 menu-section-label">PERSONAL</small>
+
+                    <div class="nav-item-dropdown">
+                        <a href="javascript:void(0)" class="nav-link d-flex justify-content-between align-items-center dropdown-btn">
+                            <span><i class="bi bi-person-badge-fill"></i> My Workspace</span>
+                            <i class="bi bi-chevron-down small chevron"></i>
+                        </a>
+                        <div class="dropdown-container">
+                            <a href="/HumanResources/MyProfile" class="nav-link py-1 small @(ViewContext.RouteData.Values["Action"]?.ToString() == "MyProfile" ? "active" : "")">My Profile</a>
+                            <a href="/Payroll/MyPayslip" class="nav-link py-1 small @(ViewContext.RouteData.Values["Action"]?.ToString() == "MyPayslip" ? "active" : "")">My Payslips</a>
+                            <a href="/HumanResources/MyOvertime" class="nav-link py-1 small @(ViewContext.RouteData.Values["Action"]?.ToString() == "MyOvertime" ? "active" : "")">My OverTime</a>
+                            <a href="/HumanResources/Attendance" class="nav-link py-1 small">My Attendance Logs</a>
+                        </div>
+                    </div>
+                }
+
+                @if (User.IsInRole("Admin") || User.IsInRole("KeToan") || User.IsInRole("HR"))
+                {
+                    <div class="my-3 border-top"></div>
+                    <small class="text-uppercase text-muted fw-bold mb-3 px-3 menu-section-label">Quản Trị</small>
+
+                    <div class="nav-item-dropdown">
+                        <a href="javascript:void(0)" class="nav-link d-flex justify-content-between align-items-center dropdown-btn @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Payroll" ? "active-btn" : "")">
+                            <span><i class="bi bi-wallet-fill"></i> Payroll</span>
+                            <i class="bi bi-chevron-down small chevron"></i>
+                        </a>
+                        <div class="dropdown-container">
+                            <a href="/Payroll/Index" class="nav-link py-1 small @(ViewContext.RouteData.Values["Action"]?.ToString() == "Index" ? "active" : "")">Bảng lương</a>
+                            <a href="/Payroll/Formula" class="nav-link py-1 small @(ViewContext.RouteData.Values["Action"]?.ToString() == "Formula" ? "active" : "")">Công thức lương</a>
+                            <a href="/Payroll/AuditTrail" class="nav-link py-1 small @(ViewContext.RouteData.Values["Action"]?.ToString() == "AuditTrail" ? "active" : "")">Audit</a>
+                            <a href="/Payroll/Payslip" class="nav-link py-1 small @(ViewContext.RouteData.Values["Action"]?.ToString() == "Payslip" ? "active" : "")">Payslip</a>
+                        </div>
+                    </div>
+
+                    <div class="nav-item-dropdown">
+                        <a href="javascript:void(0)" class="nav-link d-flex justify-content-between align-items-center dropdown-btn">
+                            <span><i class="bi bi-people-fill"></i> Nhân sự</span>
+                            <i class="bi bi-chevron-down small chevron"></i>
+                        </a>
+                        <div class="dropdown-container">
+                            <a href="/HumanResources/EmployeeList" class="nav-link py-1 small">Nhân viên</a>
+                            <a href="/HumanResources/Contracts" class="nav-link py-1 small">Hợp đồng</a>
+                            <a href="/HumanResources/Profiles" class="nav-link py-1 small">Hồ sơ</a>
+                        </div>
+                    </div>
+
+                    <div class="nav-item-dropdown">
+                        <a href="javascript:void(0)" class="nav-link d-flex justify-content-between align-items-center dropdown-btn">
+                            <span><i class="bi bi-building"></i> Tổ chức</span>
+                            <i class="bi bi-chevron-down small chevron"></i>
+                        </a>
+                        <div class="dropdown-container">
+                            <a href="/HumanResources/Departments" class="nav-link py-1 small">Phòng ban</a>
+                            <a href="/HumanResources/Positions" class="nav-link py-1 small">Chức vụ</a>
+                            <a href="/HumanResources/OrganizationChart" class="nav-link py-1 small">Sơ đồ tổ chức</a>
+                        </div>
+                    </div>
+
+                    <div class="nav-item-dropdown">
+                        <a href="javascript:void(0)" class="nav-link d-flex justify-content-between align-items-center dropdown-btn">
+                            <span><i class="bi bi-clock-history"></i> Chấm công</span>
+                            <i class="bi bi-chevron-down small chevron"></i>
+                        </a>
+                        <div class="dropdown-container">
+                            <a href="/HumanResources/Attendance" class="nav-link py-1 small">Attendance</a>
+                            <a href="/HumanResources/Overtime" class="nav-link py-1 small">Overtime</a>
+                            <a href="/HumanResources/Timesheet" class="nav-link py-1 small">Timesheet</a>
+                        </div>
+                    </div>
+
+                    <div class="nav-item-dropdown">
+                        <a href="javascript:void(0)" class="nav-link d-flex justify-content-between align-items-center dropdown-btn">
+                            <span><i class="bi bi-calendar2-check"></i> Nghỉ phép</span>
+                            <i class="bi bi-chevron-down small chevron"></i>
+                        </a>
+                        <div class="dropdown-container">
+                            <a href="/HumanResources/LeaveRequests" class="nav-link py-1 small">Leave Request</a>
+                            <a href="/HumanResources/Holidays" class="nav-link py-1 small">Holidays</a>
+                            <a href="/HumanResources/SecureDocuments" class="nav-link py-1 small">Tài liệu bảo mật</a>
+                        </div>
+                    </div>
+
+                    <div class="nav-item-dropdown">
+                        <a href="javascript:void(0)" class="nav-link d-flex justify-content-between align-items-center dropdown-btn">
+                            <span><i class="bi bi-gear-fill"></i> Hệ thống</span>
+                            <i class="bi bi-chevron-down small chevron"></i>
+                        </a>
+                        <div class="dropdown-container">
+                            <a href="/SystemAdmin/Roles" class="nav-link py-1 small">Roles</a>
+                            <a href="/SystemAdmin/Permissions" class="nav-link py-1 small">Permissions</a>
+                            <a href="/SystemAdmin/Logs" class="nav-link py-1 small">Logs</a>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <a href="/SystemAdmin/ReportHistory" class="nav-link py-1 small">Report History</a>
+                                <a href="/SystemAdmin/Notifications" class="nav-link py-1 small">Notifications</a>
+                            }
+                        </div>
+                    </div>
+                }
+            </nav>
+
+            <div class="mt-auto bg-light p-3 rounded-3">
+                <div class="fw-bold text-dark">@User.Identity?.Name</div>
+                <small class="text-success d-block mb-3">● Online</small>
+                <a href="/Home/Logout" class="btn btn-outline-danger w-100">
+                    <i class="bi bi-box-arrow-right me-2"></i> Đăng xuất
+                </a>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="topbar-actions">
+                <div class="dropdown">
+                    <button class="btn btn-link text-dark position-relative p-0" type="button" id="bellDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="margin-right: 10px;">
+                        <i id="bellIcon" class="bi bi-bell fs-4 text-muted"></i>
+                        <span id="notificationBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger shadow-sm" style="font-size: 0.65rem; display: none;">
+                            0
+                        </span>
+                    </button>
+
+                    <div class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4 py-0 overflow-hidden mt-2" aria-labelledby="bellDropdown" style="width: 320px; z-index: 1050;">
+                        <div class="bg-primary p-3">
+                            <h6 class="text-white m-0 small fw-bold"><i class="bi bi-megaphone me-2"></i>Thông báo hệ thống</h6>
+                        </div>
+
+                        <div class="custom-scrollbar" id="notificationList" style="max-height: 320px; overflow-y: auto;">
+                            <div class="p-4 text-center text-muted small">
+                                <div class="spinner-border spinner-border-sm text-primary" role="status"></div> Đang tải...
+                            </div>
+                        </div>
+
+                        <div class="bg-light text-center py-2 border-top">
+                            <a href="/SystemAdmin/Notifications" class="small text-decoration-none fw-bold text-primary d-block">Quản lý thông báo</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @RenderBody()
+        </div>
+    }
+    else
+    {
+        <div class="container py-5">
+            @RenderBody()
+        </div>
+    }
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
+    <script src="~/lib/jquery/dist/jquery.min.js" asp-append-version="true"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" crossorigin="anonymous"></script>
+
+    <script nonce="@cspNonce">
+        $(document).ready(function () {
+            $('.datatable').DataTable({
+                pageLength: 7,
+                lengthChange: false
+            });
+
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+            if (csrfToken) {
+                $.ajaxSetup({
+                    headers: { 'RequestVerificationToken': csrfToken }
+                });
+            }
+
+            const successMessage = document.querySelector('meta[name="app-success-message"]')?.getAttribute('content');
+            const errorMessage = document.querySelector('meta[name="app-error-message"]')?.getAttribute('content');
+
+            if (successMessage) Swal.fire('Thành công', successMessage, 'success');
+            if (errorMessage) Swal.fire('Lỗi', errorMessage, 'error');
+        });
+    </script>
+
+    <script nonce="@cspNonce">
+        document.addEventListener("DOMContentLoaded", function () {
+            const badge = document.getElementById("notificationBadge");
+            const list = document.getElementById("notificationList");
+            const bellIcon = document.getElementById("bellIcon");
+
+            if (badge && list) {
+                const storageKey = "securehrm_last_seen_notification_id";
+
+                function renderEmptyNotification() {
+                    list.innerHTML = "";
+                    const empty = document.createElement("div");
+                    empty.className = "p-4 text-center text-muted small";
+                    empty.textContent = "Chưa có thông báo mới.";
+                    list.appendChild(empty);
+                }
+
+                function renderNotifications(items) {
+                    list.innerHTML = "";
+
+                    if (!Array.isArray(items) || items.length === 0) {
+                        renderEmptyNotification();
+                        return;
+                    }
+
+                    items.forEach(item => {
+                        // 1. ĐỔI THÀNH THẺ <a> ĐỂ CÓ THỂ CLICK ĐƯỢC
+                        const wrapper = document.createElement("a");
+                        wrapper.className = "dropdown-item p-3 border-bottom whitespace-normal notification-item text-decoration-none";
+                        wrapper.style.whiteSpace = "normal";
+
+                        // 2. LOGIC ĐIỀU HƯỚNG THÔNG MINH (Smart Routing)
+                        // Phân tích tiêu đề thông báo để trỏ về đúng trang
+                        let targetUrl = "/SystemAdmin/Notifications"; // Trang bảng to mặc định
+                        const title = (item.title || "").toLowerCase();
+
+                        if (title.includes('duyệt lương')) {
+                            targetUrl = "/Payroll/Index"; // Sếp click vào -> sang bảng duyệt lương
+                        } else if (title.includes('kỳ lương') || title.includes('phiếu lương')) {
+                            targetUrl = "/Payroll/MyPayslip"; // Nhân viên click -> xem phiếu lương
+                        } else if (title.includes('nghỉ') || title.includes('đơn từ')) {
+                            targetUrl = "/HumanResources/LeaveRequests"; // Click -> sang trang duyệt đơn
+                        } else if (title.includes('chấm công') || title.includes('overtime')) {
+                            targetUrl = "/HumanResources/Attendance"; // Click -> sang trang chấm công
+                        }
+
+                        wrapper.href = targetUrl; // Gắn link vào thẻ
+
+                        // 3. ĐỔI ICON ĐỂ NGƯỜI DÙNG BIẾT LÀ CÓ THỂ CLICK
+                        wrapper.innerHTML = `
+                        <div class="d-flex align-items-start">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm"
+                                 style="width: 40px; height: 40px; min-width: 40px; background-color: rgba(85, 81, 232, 0.12); border: 1px solid rgba(85, 81, 232, 0.2);">
+                                <i class="bi bi-megaphone-fill" style="color: #5551E8; font-size: 1.1rem;"></i>
+                            </div>
+                            <div style="flex: 1;">
+                                <div class="small fw-bold text-dark d-block">${item.title ?? ""}</div>
+                                <div class="small text-muted mt-1" style="font-size: 0.75rem; line-height: 1.4;">${item.message ?? ""}</div>
+                                <div class="text-primary mt-2 fw-bold" style="font-size: 0.65rem;">${item.createdAt ?? ""}</div>
+                            </div>
+                        </div>
+                    `;
+                    list.appendChild(wrapper);
+                    });
+                }
+
+                async function loadNotifications() {
+                    try {
+                        const response = await fetch('/Notification/List');
+                        if (!response.ok) return;
+
+                        const items = await response.json();
+                        renderNotifications(items);
+                    } catch {
+                        renderEmptyNotification();
+                    }
+                }
+
+                async function pollNotifications() {
+                    try {
+                        const lastSeenId = localStorage.getItem(storageKey) || '';
+                        const response = await fetch(`/Notification/Latest?lastSeenId=${encodeURIComponent(lastSeenId)}`);
+                        if (!response.ok) return;
+
+                        const data = await response.json();
+
+                        // 1. Hiển thị số đếm (Badge) và làm rung chuông
+                        if (data.unreadCount > 0) {
+                            badge.style.display = 'inline-block';
+                            badge.textContent = data.unreadCount > 9 ? '9+' : data.unreadCount;
+
+                            // Lắc chuông đổi màu
+                            bellIcon.classList.remove('text-muted');
+                            bellIcon.classList.add('animate__animated', 'animate__swing', 'text-danger');
+                        } else {
+                            badge.style.display = 'none';
+                            bellIcon.classList.remove('animate__animated', 'animate__swing', 'text-danger');
+                            bellIcon.classList.add('text-muted');
+                        }
+
+                        // 2. Hiển thị Toast góc màn hình nếu có thông báo mới tinh
+                        if (data.hasNew && data.latest) {
+                            Swal.fire({
+                                toast: true,
+                                position: 'top-end',
+                                icon: 'info',
+                                title: data.latest.title ?? 'Thông báo',
+                                text: data.latest.message ?? '',
+                                showConfirmButton: false,
+                                timer: 4500,
+                                timerProgressBar: true
+                            });
+
+                            // Lưu id mới nhất vào Storage để không bị toast lặp lại
+                            localStorage.setItem(storageKey, data.latest.id);
+                            loadNotifications();
+                        }
+                    } catch {
+                    }
+                }
+
+                // Khi click vào chuông, ẩn số đếm đi và tắt rung
+                document.getElementById('bellDropdown')?.addEventListener('click', async function () {
+                    badge.style.display = 'none';
+                    bellIcon.classList.remove('animate__animated', 'animate__swing', 'text-danger');
+                    bellIcon.classList.add('text-muted');
+
+                    await loadNotifications();
+
+                    // Update trạng thái đã đọc lên Storage
+                    const response = await fetch('/Notification/Latest');
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.latest) {
+                            localStorage.setItem(storageKey, data.latest.id);
+                        }
+                    }
+                });
+
+                // Khởi động vòng lặp kiểm tra thông báo
+                loadNotifications();
+                pollNotifications();
+                setInterval(pollNotifications, 15000);
+            }
+
+            const sidebar = document.getElementById("sidebarMenu");
+            if (!sidebar) return;
+
+            const savedScrollTop = sessionStorage.getItem("sidebarScrollTop");
+            sidebar.scrollTop = savedScrollTop ? parseInt(savedScrollTop, 10) : 0;
+
+            sidebar.querySelectorAll("a.nav-link").forEach(link => {
+                link.addEventListener("click", function () {
+                    sessionStorage.setItem("sidebarScrollTop", sidebar.scrollTop);
+                });
+            });
+
+            sidebar.addEventListener("scroll", function () {
+                sessionStorage.setItem("sidebarScrollTop", sidebar.scrollTop);
+            });
+
+            requestAnimationFrame(() => {
+                sidebar.classList.remove("sidebar-restoring");
+            });
+        });
+
+                   document.addEventListener("DOMContentLoaded", function () {
+
+            // 1. XỬ LÝ ĐÓNG/MỞ MENU CHA
+            const dropdownBtns = document.querySelectorAll('.dropdown-btn');
+
+            dropdownBtns.forEach(btn => {
+                btn.addEventListener('click', function (e) {
+                    // Ngăn chặn chuyển trang nếu là thẻ <a>
+                    e.preventDefault();
+                    // Quan trọng: Ngăn chặn sự kiện ảnh hưởng đến các phần tử khác
+                    e.stopPropagation();
+
+                    const container = this.nextElementSibling;
+                    const isOpen = container.classList.contains('show-menu');
+
+                    // Tối ưu hiệu ứng bằng requestAnimationFrame
+                    window.requestAnimationFrame(() => {
+                        if (!isOpen) {
+                            // Mở menu
+                            this.classList.add('active-btn');
+                            container.classList.add('show-menu');
+                            // Nếu muốn bấm cái này đóng cái kia (Accordion) thì bỏ comment dòng dưới:
+                            // closeOthers(this);
+                        } else {
+                            // Đóng menu
+                            this.classList.remove('active-btn');
+                            container.classList.remove('show-menu');
+                        }
+                    });
+                });
+            });
+
+            // 2. NGĂN CHẶN MỤC CON LÀM ĐÓNG MỤC CHA
+            const subLinks = document.querySelectorAll('.dropdown-container .nav-link');
+            subLinks.forEach(link => {
+                link.addEventListener('click', function (e) {
+                    // Cho phép chuyển trang bình thường nhưng không cho "nổi bọt" lên cha
+                    e.stopPropagation();
+
+                    // Lưu vị trí cuộn sidebar trước khi chuyển trang
+                    const sidebar = document.getElementById("sidebarMenu");
+                    if (sidebar) {
+                        sessionStorage.setItem("sidebarScrollTop", sidebar.scrollTop);
+                    }
+                });
+            });
+
+        function autoOpenActive() {
+            const currentPath = window.location.pathname.toLowerCase();
+            const allSubLinks = document.querySelectorAll('.dropdown-container .nav-link');
+
+            allSubLinks.forEach(link => {
+                const linkPath = link.getAttribute('href').toLowerCase();
+
+                // Nếu link con khớp với URL hiện tại
+                if (currentPath === linkPath || (currentPath === "/" && linkPath === "/home/index")) {
+                    link.classList.add('active'); // Đảm bảo mục con có màu active
+
+                    const container = link.closest('.dropdown-container');
+                    const btn = container.previousElementSibling;
+
+                    if (container && btn) {
+                        container.classList.add('show-menu');
+                        btn.classList.add('active-btn');
+                    }
+                }
+            });
+        }
+            autoOpenActive();
+
+            // Hàm hỗ trợ đóng các menu khác (nếu cần)
+            function closeOthers(currentBtn) {
+                dropdownBtns.forEach(btn => {
+                    if (btn !== currentBtn) {
+                        btn.classList.remove('active-btn');
+                        btn.nextElementSibling.classList.remove('show-menu');
+                    }
+                });
+            }
+        });
+    </script>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

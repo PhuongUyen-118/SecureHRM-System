@@ -1,0 +1,23 @@
+﻿@model IEnumerable<dynamic>
+<div class="card card-hover p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold mb-0">Tổng hợp công chuẩn tháng @ViewBag.Month/@ViewBag.Year</h3>
+        <span class="badge bg-primary">Chuẩn payroll</span>
+    </div>
+    <table class="table align-middle">
+        <thead><tr><th>Nhân viên</th><th>Phòng ban</th><th>Ngày công</th><th>Nghỉ hưởng lương</th><th>Nghỉ không lương</th><th>OT</th></tr></thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td class="fw-semibold">@item.Employee.FullName</td>
+                <td>@item.Employee.Department?.Name</td>
+                <td>@item.PresentDays</td>
+                <td>@item.PaidLeaveDays</td>
+                <td>@item.UnpaidLeaveDays</td>
+                <td>@item.OvertimeHours giờ</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

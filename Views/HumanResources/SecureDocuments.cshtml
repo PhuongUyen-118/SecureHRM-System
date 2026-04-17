@@ -1,0 +1,38 @@
+﻿@model IEnumerable<SecureHRM.Models.SecureEmployeeDocument>
+@{
+    var employees = ViewBag.Employees as IEnumerable<SecureHRM.Models.Employee> ?? Enumerable.Empty<SecureHRM.Models.Employee>();
+    var form = ViewBag.UploadForm as SecureHRM.Models.SecureDocumentUploadViewModel ?? new();
+}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card card-hover p-4">
+            <h4 class="fw-bold mb-3">Tài liệu bảo mật</h4>
+            <form method="post" asp-action="UploadSecureDocument" enctype="multipart/form-data">
+                <div class="mb-3"><label class="form-label">Nhân viên</label><select name="EmployeeId" class="form-select">@foreach (var e in employees){<option value="@e.Id" selected="@(form.EmployeeId == e.Id)">@e.FullName</option>}</select></div>
+                <div class="mb-3"><label class="form-label">Loại tài liệu</label><select name="Category" class="form-select"><option>Contract</option><option>CCCD</option><option>Qualification</option><option>Other</option></select></div>
+                <div class="mb-3"><input type="file" name="File" class="form-control" required /></div>
+                <button class="btn btn-primary w-100">Tải lên & mã hóa</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card card-hover p-4">
+            <h4 class="fw-bold mb-3">Kho tài liệu mã hóa</h4>
+            <table class="table">
+                <thead><tr><th>Nhân viên</th><th>Tệp</th><th>Loại</th><th>Ngày tải</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Employee?.FullName</td>
+                        <td class="fw-semibold">@item.FileName</td>
+                        <td>@item.Category</td>
+                        <td>@item.UploadedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="/HumanResources/DownloadSecureDocument/@item.Id">Tải xuống</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

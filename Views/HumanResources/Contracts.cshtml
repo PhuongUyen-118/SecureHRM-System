@@ -1,0 +1,168 @@
+﻿@model SecureHRM.Models.ContractManagementPageViewModel
+@using SecureHRM.Models
+@{
+    ViewData["Title"] = "Quản lý Hợp đồng";
+    var employees = ViewBag.Employees as IEnumerable<Employee> ?? Enumerable.Empty<Employee>();
+}
+
+<div class="container-fluid px-4 mt-4 animate__animated animate__fadeIn">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-dark m-0">Quản Lý Hợp Đồng Lao Động</h2>
+        </div>
+        <button class="btn btn-primary fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#addContractModal">
+            <i class="bi bi-plus-circle me-2"></i>Tạo / cập nhật hợp đồng
+        </button>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card border-primary border-start border-4 shadow-sm"><div class="card-body"><h6 class="text-muted fw-bold">Hợp đồng có thời hạn</h6><h3 class="text-primary mb-0">@Model.FixedTermCount</h3></div></div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-success border-start border-4 shadow-sm"><div class="card-body"><h6 class="text-muted fw-bold">Hợp đồng vô thời hạn</h6><h3 class="text-success mb-0">@Model.IndefiniteCount</h3></div></div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-warning border-start border-4 shadow-sm"><div class="card-body"><h6 class="text-muted fw-bold">Sắp hết hạn (30 ngày)</h6><h3 class="text-warning mb-0">@Model.ExpiringSoonCount</h3></div></div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+        <div class="table-responsive custom-scrollbar">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Nhân viên</th>
+                        <th>Loại hợp đồng</th>
+                        <th>Ngày hiệu lực</th>
+                        <th>Ngày hết hạn</th>
+                        <th>Trạng thái</th>
+                        <th class="text-center">Tệp đính kèm</th>
+                        <th class="text-end pe-4">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Items.Any())
+                    {
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="fw-bold">@item.EmployeeName</div>
+                                    <small class="text-muted">@(item.DepartmentName ?? "Chưa có phòng ban")</small>
+                                </td>
+                                <td>@(string.IsNullOrWhiteSpace(item.ContractType) ? "Chưa khai báo" : item.ContractType)</td>
+                                <td>@(item.ContractStartDate?.ToString("dd/MM/yyyy") ?? "--/--/----")</td>
+                                <td>@(item.ContractEndDate?.ToString("dd/MM/yyyy") ?? "Không thời hạn")</td>
+                                <td>
+                                    @if (item.Status == "Hiệu lực")
+                                    {
+                                        <span class="badge bg-success rounded-pill px-3">@item.Status</span>
+                                    }
+                                    else if (item.Status == "Sắp hết hạn")
+                                    {
+                                        <span class="badge bg-warning text-dark rounded-pill px-3">@item.Status</span>
+                                    }
+                                    else if (item.Status == "Hết hạn")
+                                    {
+                                        <span class="badge bg-danger rounded-pill px-3">@item.Status</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary rounded-pill px-3">@item.Status</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    @if (item.HasAttachment && item.DocumentId.HasValue)
+                                    {
+                                        <a href="/HumanResources/DownloadSecureDocument/@item.DocumentId" class="text-danger" title="@item.DocumentName"><i class="bi bi-file-earmark-pdf fs-4"></i></a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">--</span>
+                                    }
+                                </td>
+                                <td class="text-end pe-4">
+                                    <a href="/HumanResources/EmployeeProfile/@(item.UserId ?? 0)" class="btn btn-sm btn-outline-primary" title="Mở hồ sơ nhân sự"><i class="bi bi-person-vcard"></i></a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="7" class="text-center py-4 text-muted">Chưa có dữ liệu hợp đồng.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addContractModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header bg-primary text-white border-0 rounded-top-4">
+                <h5 class="modal-title fw-bold"><i class="bi bi-file-earmark-text me-2"></i>Tạo / cập nhật hợp đồng lao động</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <form asp-action="UploadContract" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <div class="modal-body p-4">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label asp-for="Form.EmployeeId" class="form-label fw-bold text-muted"></label>
+                            <select asp-for="Form.EmployeeId" class="form-select form-select-lg" required>
+                                <option value="">-- Chọn nhân viên --</option>
+                                @foreach (var employee in employees)
+                                {
+                                    <option value="@employee.Id">@employee.FullName (@employee.EmployeeCode)</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Form.ContractType" class="form-label fw-bold text-muted"></label>
+                            <select asp-for="Form.ContractType" class="form-select form-select-lg">
+                                <option value="Thử việc">Thử việc</option>
+                                <option value="Có thời hạn 12 tháng">Có thời hạn (12 tháng)</option>
+                                <option value="Có thời hạn 24 tháng">Có thời hạn (24 tháng)</option>
+                                <option value="Vô thời hạn">Vô thời hạn</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Form.StartDate" class="form-label fw-bold text-muted"></label>
+                            <input asp-for="Form.StartDate" type="date" class="form-control form-control-lg" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Form.EndDate" class="form-label fw-bold text-muted"></label>
+                            <input asp-for="Form.EndDate" type="date" class="form-control form-control-lg">
+                            <small class="text-muted">Để trống nếu là hợp đồng vô thời hạn.</small>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Form.ContractFile" class="form-label fw-bold text-muted"></label>
+                            <input asp-for="Form.ContractFile" type="file" class="form-control form-control-lg" accept=".pdf,.doc,.docx">
+                            <small class="text-muted">File hợp đồng sẽ được mã hóa và lưu trong kho tài liệu bảo mật.</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0 rounded-bottom-4">
+                    <button type="button" class="btn btn-secondary fw-bold px-4" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary fw-bold px-4"><i class="bi bi-cloud-upload me-2"></i>Lưu hợp đồng</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script nonce="@(Context.Items["CspNonce"])">
+    document.addEventListener("DOMContentLoaded", function () {
+        var successMessage = '@TempData["Success"]';
+        if (successMessage && successMessage.length > 0) {
+            Swal.fire({ title: 'Thành công!', text: successMessage, icon: 'success', confirmButtonColor: '#0d6efd' });
+        }
+        var errorMessage = '@TempData["Error"]';
+        if (errorMessage && errorMessage.length > 0) {
+            Swal.fire({ title: 'Lỗi!', text: errorMessage, icon: 'error', confirmButtonColor: '#dc3545' });
+        }
+    });
+</script>

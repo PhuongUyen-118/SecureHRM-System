@@ -1,0 +1,8 @@
+.vs/
+bin/
+obj/
+wwwroot/Downloads/
+wwwroot/uploads/
+appsettings.Development.json
+*.user
+*.suo

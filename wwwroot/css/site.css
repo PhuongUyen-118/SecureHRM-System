@@ -1,0 +1,209 @@
+﻿.employee-avatar,
+.employee-avatar-sm,
+.employee-avatar-preview-lg {
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    min-height: 48px !important;
+    border-radius: 50% !important;
+    overflow: hidden !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: #eef2ff !important;
+    color: #1e3a8a !important;
+    font-weight: 600 !important;
+    font-size: 0.85rem !important;
+    line-height: 1 !important;
+    border: 1px solid #e5e7eb !important;
+    box-shadow: none !important;
+    flex-shrink: 0 !important;
+}
+
+    .employee-avatar-image,
+    .employee-avatar img,
+    .employee-avatar-sm img,
+    .employee-avatar-preview-lg img {
+        width: 100% !important;
+        height: 100% !important;
+        min-width: 100% !important;
+        min-height: 100% !important;
+        max-width: 100% !important;
+        max-height: 100% !important;
+        object-fit: cover !important;
+        display: block !important;
+        border-radius: 50% !important;
+    }
+
+.employee-avatar-panel {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid #e9edf5;
+    border-radius: 1rem;
+    background: #ffffff;
+}
+
+.employee-profile-card {
+    border-radius: 1.25rem;
+}
+
+
+
+
+/* --- 1. Nhãn phân đoạn Menu --- */
+.menu-section-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05rem;
+    color: #94a3b8;
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+}
+
+/* --- 2. Khu vực Upload --- */
+.upload-area-default {
+    border: 2px dashed #cbd5e1;
+    background: #f8fafc;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+}
+
+.upload-area-selected {
+    border-color: #10b981 !important;
+    background: #ecfdf5 !important;
+}
+
+/* --- 3. Container Menu con (Hiệu ứng trượt mượt & Giữ trạng thái) --- */
+.dropdown-container {
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    /* Hiệu ứng trượt cubic-bezier xịn xò */
+    transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, margin 0.3s ease;
+    border-left: 2px solid #e2e8f0;
+    margin-left: 28px;
+    padding-left: 5px;
+    background: rgba(0, 0, 0, 0.01); /* Nền cực nhẹ để phân biệt vùng menu con */
+    border-radius: 8px;
+    pointer-events: none; /* Tránh click nhầm khi đang đóng */
+}
+
+    /* Trạng thái hiển thị khi có class .show-menu từ JS */
+    .dropdown-container.show-menu {
+        max-height: 1000px;
+        opacity: 1;
+        margin-bottom: 10px;
+        margin-top: 5px;
+        pointer-events: all;
+    }
+
+/* --- 4. Nút Menu Cha & Xoay mũi tên Chevron --- */
+.dropdown-btn .chevron {
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: inline-block;
+}
+
+/* Màu sắc khi Menu cha đang ở trạng thái mở hoặc active */
+.dropdown-btn.active-btn {
+    background: #eff6ff !important;
+    color: #4f46e5 !important; /* Màu primary */
+}
+
+    .dropdown-btn.active-btn .chevron {
+        transform: rotate(180deg);
+    }
+
+/* --- 5. Kiểu dáng Link con bên trong --- */
+.dropdown-container .nav-link {
+    font-size: 0.85rem;
+    padding: 8px 16px;
+    color: #64748b;
+    border-radius: 8px;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.3s ease;
+    transform: translateY(-5px); /* Hiệu ứng trượt nhẹ từ trên xuống */
+}
+
+.dropdown-container.show-menu .nav-link {
+    transform: translateY(0);
+}
+
+.dropdown-container .nav-link:hover {
+    background-color: rgba(79, 70, 229, 0.05);
+    color: #4f46e5;
+}
+
+/* Giữ màu cho link con đang được chọn */
+.dropdown-container .nav-link.active {
+    background-color: #eff6ff !important;
+    color: #4f46e5 !important;
+    font-weight: 700;
+}
+
+/* --- 6. Hỗ trợ Dark Mode (Nếu có) --- */
+[data-bs-theme='dark'] .dropdown-container {
+    border-left: 2px solid #334155;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+    [data-bs-theme='dark'] .dropdown-container .nav-link {
+        color: #94a3b8;
+    }
+
+        [data-bs-theme='dark'] .dropdown-container .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: #f8fafc;
+        }
+
+  
+/* Tùy chỉnh màu sắc myovertime và bo góc giống mẫu */
+body {
+    background-color: #fcfcfd;
+}
+
+.rounded-4 {
+    border-radius: 1rem !important;
+}
+
+.rounded-5 {
+    border-radius: 2rem !important;
+}
+
+.bg-primary {
+    background-color: #5551E8 !important;
+}
+
+.text-primary {
+    color: #5551E8 !important;
+}
+
+.table thead th {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #eee;
+    padding: 15px 10px;
+}
+
+.table tbody tr {
+    transition: all 0.2s;
+}
+
+    .table tbody tr:hover {
+        background-color: #fbfbff;
+    }
+
+.badge {
+    font-size: 0.65rem;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+}
+
+/* Modal Styling */
+.modal-content {
+    background: #ffffff;
+}
+
+.form-control:focus, .form-select:focus {
+    box-shadow: none;
+    border-color: #5551E8;
+}

@@ -1,0 +1,157 @@
+﻿@model IEnumerable<SecureHRM.Models.AttendanceRequest>
+@{
+    ViewData["Title"] = "Quản lý Tăng ca";
+}
+
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 mt-3">
+        <div>
+            <h2 class="fw-bold mb-0 text-dark">Quản lý Tăng ca</h2>
+            @Html.AntiForgeryToken()
+            <p class="text-muted small mb-0">DANH SÁCH VÀ PHÊ DUYỆT GIỜ PHỤC VỤ BỔ SUNG TOÀN HỆ THỐNG</p>
+        </div>
+        <div class="ms-auto">
+            <button class="btn btn-dark rounded-pill px-4 py-2 fw-bold shadow-sm" onclick="window.location.reload()">
+                <i class="bi bi-arrow-clockwise me-2"></i> Làm mới dữ liệu
+            </button>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 d-flex flex-row align-items-center">
+                <div class="rounded-4 me-3 d-flex align-items-center justify-content-center"
+                     style="width: 52px; height: 52px; background-color: rgba(255, 193, 7, 0.15);">
+                    <i class="bi bi-hourglass-split text-warning fs-4"></i>
+                </div>
+                <div>
+                    <small class="text-uppercase text-muted fw-bold" style="font-size: 0.65rem;">Đang chờ duyệt</small>
+                    <h4 class="fw-bold mb-0">@Model.Count(x => x.Status == "Pending")</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 d-flex flex-row align-items-center">
+                <div class="rounded-4 me-3 d-flex align-items-center justify-content-center"
+                     style="width: 52px; height: 52px; background-color: rgba(40, 167, 69, 0.15);">
+                    <i class="bi bi-patch-check text-success fs-4"></i>
+                </div>
+                <div>
+                    <small class="text-uppercase text-muted fw-bold" style="font-size: 0.65rem;">Đã phê duyệt</small>
+                    <h4 class="fw-bold mb-0">@Model.Count(x => x.Status == "Approved")</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 d-flex flex-row align-items-center">
+                <div class="rounded-4 me-3 d-flex align-items-center justify-content-center"
+                     style="width: 52px; height: 52px; background-color: rgba(85, 81, 232, 0.15);">
+                    <i class="bi bi-clock-fill text-primary fs-4"></i>
+                </div>
+                <div>
+                    <small class="text-uppercase text-muted fw-bold" style="font-size: 0.65rem;">Tổng giờ OT tháng</small>
+                    <h4 class="fw-bold mb-0">@Model.Where(x => x.Status == "Approved" && x.RequestDate.Month == DateTime.Now.Month).Sum(x => x.Hours).ToString("0.0")</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 d-flex flex-row align-items-center">
+                <div class="rounded-4 me-3 d-flex align-items-center justify-content-center"
+                     style="width: 52px; height: 52px; background-color: rgba(30, 41, 59, 0.1);">
+                    <i class="bi bi-people-fill text-dark fs-4"></i>
+                </div>
+                <div>
+                    <small class="text-uppercase text-muted fw-bold" style="font-size: 0.65rem;">Nhân sự tham gia</small>
+                    <h4 class="fw-bold mb-0">@Model.Select(x => x.EmployeeId).Distinct().Count()</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 datatable">
+                    <thead class="bg-light">
+                        <tr class="text-muted small text-uppercase">
+                            <th class="ps-4 border-0">Nhân viên</th>
+                            <th class="border-0">Ngày OT</th>
+                            <th class="border-0">Số giờ</th>
+                            <th class="border-0">Lý do / Mục đích</th>
+                            <th class="border-0">Trạng thái</th>
+                            <th class="pe-4 text-end border-0">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4 py-3">
+                                    <div class="d-flex align-items-center">
+                                        <div class="rounded-circle bg-secondary bg-opacity-10 d-flex align-items-center justify-content-center fw-bold text-primary me-3"
+                                             style="width: 38px; height: 38px; font-size: 0.8rem;">
+                                            @item.Employee.FullName.Substring(0, 1).ToUpper()
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold text-dark mb-0">@item.Employee.FullName</div>
+                                            <small class="text-muted">@item.Employee.Department?.Name</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">@item.RequestDate.ToString("dd/MM/yyyy")</div>
+                                    <small class="text-muted" style="font-size: 0.7rem;">Gửi: @item.CreatedAt.ToString("HH:mm")</small>
+                                </td>
+                                <td><span class="badge bg-light text-dark border px-2">@item.Hours.ToString("0.00") giờ</span></td>
+                                <td class="small text-muted" style="max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                    @item.Reason
+                                </td>
+                                <td>
+                                    @if (item.Status == "Approved")
+                                    {
+                                        <span class="badge rounded-pill px-3 py-2 fw-bold" style="background-color: rgba(40, 167, 69, 0.1); color: #28a745; border: 1px solid rgba(40, 167, 69, 0.2); font-size: 0.65rem;">ĐÃ DUYỆT</span>
+                                    }
+                                    else if (item.Status == "Pending")
+                                    {
+                                        <span class="badge rounded-pill px-3 py-2 fw-bold" style="background-color: rgba(255, 193, 7, 0.1); color: #ffc107; border: 1px solid rgba(255, 193, 7, 0.2); font-size: 0.65rem;">CHỜ DUYỆT</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge rounded-pill px-3 py-2 fw-bold" style="background-color: rgba(220, 53, 69, 0.1); color: #dc3545; border: 1px solid rgba(220, 53, 69, 0.2); font-size: 0.65rem;">TỪ CHỐI</span>
+                                    }
+                                </td>
+                                <td class="pe-4 text-end">
+                                    @if (item.Status == "Pending")
+                                    {
+                                        <div class="btn-group shadow-sm rounded-pill overflow-hidden">
+                                            <form asp-action="ApproveAttendanceRequest" method="post" class="d-inline">
+                                                <input type="hidden" name="id" value="@item.Id" />
+                                                <button type="submit" class="btn btn-sm btn-success border-0 px-3" title="Phê duyệt">
+                                                    <i class="bi bi-check-lg"></i>
+                                                </button>
+                                            </form>
+
+                                            <button type="button" class="btn btn-sm btn-danger border-0 px-3 btn-reject-ot"
+                                                    title="Từ chối"
+                                                    data-id="@item.Id"
+                                                    data-name="@item.Employee.FullName">
+                                                <i class="bi bi-x-lg"></i>
+                                            </button>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-sm btn-light disabled rounded-pill px-3" style="font-size: 0.7rem;">N/A</button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/overtime-admin.js"></script>
+}

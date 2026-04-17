@@ -1,0 +1,59 @@
+﻿@model SecureHRM.Models.UserUpsertViewModel
+@{ Layout = "_Layout"; }
+<div class="container mt-4" style="max-width: 600px;">
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3"><h5 class="fw-bold m-0">✏️ Cập Nhật Hồ Sơ</h5></div>
+        <div class="card-body">
+            <form method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                <input asp-for="Id" type="hidden" />
+                <input asp-for="Username" type="hidden" />
+                <div class="mb-3">
+                    <label asp-for="FullName" class="form-label">Họ và Tên</label>
+                    <input asp-for="FullName" class="form-control">
+                    <span asp-validation-for="FullName"></span>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="DepartmentId" class="form-label">Phòng ban</label>
+                        <select asp-for="DepartmentId" class="form-select">
+                            @foreach (var d in ViewBag.Departments)
+                            {
+                                <option value="@d.Id">@d.Name</option>
+                            }
+                        </select>
+                        <span asp-validation-for="DepartmentId"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="RoleId" class="form-label">Chức vụ</label>
+                        <select asp-for="RoleId" class="form-select">
+                            @foreach (var r in ViewBag.Roles)
+                            {
+                                <option value="@r.Id">@r.RoleName</option>
+                            }
+                        </select>
+                        <span asp-validation-for="RoleId"></span>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Phone" class="form-label">Số điện thoại</label>
+                    <input asp-for="Phone" class="form-control">
+                    <span asp-validation-for="Phone"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label">Email</label>
+                    <input asp-for="Email" class="form-control">
+                    <span asp-validation-for="Email"></span>
+                </div>
+                <div class="mb-4">
+                    <label asp-for="RawSalary" class="form-label text-success fw-bold">Cập nhật Lương Mới (VND)</label>
+                    <input asp-for="RawSalary" type="number" class="form-control border-success" min="0" step="1000">
+                    <span asp-validation-for="RawSalary"></span>
+                </div>
+                <button class="btn btn-primary w-100 fw-bold">Lưu Thay Đổi</button>
+            </form>
+        </div>
+    </div>
+</div>
+<partial name="_ValidationScriptsPartial" />

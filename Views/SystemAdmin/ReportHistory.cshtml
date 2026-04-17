@@ -1,0 +1,99 @@
+﻿@model List<SecureHRM.Models.ReportHistory>
+@{
+    ViewData["Title"] = "Lịch sử báo cáo";
+}
+
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 mt-3">
+        <div>
+            <h2 class="fw-bold mb-0 text-dark">Lịch sử xuất báo cáo</h2>
+            <p class="text-muted small mb-0 text-uppercase" style="letter-spacing: 1px;">QUẢN LÝ TẬP TRUNG VÀ TRUY XUẤT TÀI LIỆU ĐÃ KẾT XUẤT</p>
+        </div>
+        <div class="rounded-circle d-flex align-items-center justify-content-center shadow-sm"
+             style="width: 50px; height: 50px; background-color: rgba(85, 81, 232, 0.12); border: 1px solid rgba(85, 81, 232, 0.2);">
+            <i class="bi bi-file-earmark-zip-fill text-primary fs-4"></i>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+                <div class="d-flex align-items-center">
+                    <div class="rounded-circle bg-success bg-opacity-10 d-flex align-items-center justify-content-center me-3" style="width: 45px; height: 45px;">
+                        <i class="bi bi-file-earmark-check text-success"></i>
+                    </div>
+                    <div>
+                        <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.6rem;">Tổng tệp tin</small>
+                        <span class="h5 fw-bold mb-0">@Model.Count()</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-light bg-opacity-50 h-100 d-flex align-items-center justify-content-start">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-info-circle me-2 text-primary"></i>
+                    <small class="text-muted">Lưu ý: Các báo cáo được lưu trữ bảo mật trên máy chủ và chỉ có thể truy cập bởi người dùng có thẩm quyền.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 datatable">
+                    <thead class="bg-light">
+                        <tr class="text-muted small text-uppercase">
+                            <th class="ps-4 py-3 border-0">Thông tin tệp tin</th>
+                            <th class="border-0">Thời gian xuất</th>
+                            <th class="border-0">Người thực hiện</th>
+                            <th class="border-0">Loại báo cáo</th>
+                            <th class="pe-4 border-0 text-end">Tải về</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4 py-3">
+                                    <div class="d-flex align-items-center">
+                                        <div class="rounded-3 bg-light d-flex align-items-center justify-content-center me-3"
+                                             style="width: 40px; height: 40px; border: 1px solid rgba(0,0,0,0.05);">
+                                            <i class="bi bi-file-earmark-excel-fill text-success fs-5"></i>
+                                        </div>
+                                        <div style="max-width: 250px;">
+                                            <div class="fw-bold text-dark text-truncate" title="@item.FileName">@item.FileName</div>
+                                            <code class="text-muted x-small" style="font-size: 0.65rem;">@item.FilePath</code>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark">@item.ExportedAt.ToString("dd/MM/yyyy")</div>
+                                    <small class="text-muted">@item.ExportedAt.ToString("HH:mm:ss")</small>
+                                </td>
+                                <td>
+                                    <span class="badge rounded-pill px-3 py-2 bg-secondary bg-opacity-10 text-dark fw-semibold border-0">
+                                        <i class="bi bi-person-circle me-1"></i> @item.ExportedBy
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge rounded-pill px-3 py-2 fw-bold"
+                                          style="background-color: rgba(85, 81, 232, 0.1); color: #5551E8; border: 1px solid rgba(85, 81, 232, 0.2); font-size: 0.65rem;">
+                                        @item.ReportType
+                                    </span>
+                                </td>
+                                <td class="pe-4 text-end">
+                                    <a class="btn btn-sm btn-white shadow-sm rounded-pill px-3 border border-light-subtle text-primary fw-bold"
+                                       href="/SystemAdmin/DownloadReport/@item.Id">
+                                        <i class="bi bi-cloud-download me-1"></i> Tải lại
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

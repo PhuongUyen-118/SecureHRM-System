@@ -1,0 +1,252 @@
+﻿@{
+    ViewData["Title"] = "Bảng điều khiển";
+    var isAdminOrAccountant = User.IsInRole("Admin") || User.IsInRole("KeToan");
+}
+
+<style nonce="@(Context.Items["CspNonce"])">
+    .hover-card {
+        transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+        cursor: pointer;
+        border: none !important;
+    }
+
+        .hover-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 20px -10px rgba(0,0,0,0.15) !important;
+        }
+
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.3s;
+    }
+
+    .hover-card:hover .stat-icon {
+        transform: scale(1.1);
+    }
+
+    .glass-gradient {
+        background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-5 animate__animated animate__fadeIn">
+    <div>
+        <h2 class="fw-bold text-dark mb-1">Chào buổi chiều, @User.Identity?.Name! </h2>
+        <p class="text-muted mb-0">
+            <i class="bi bi-shield-check text-primary"></i>
+            @(isAdminOrAccountant ? "Hệ thống quản trị đang trong trạng thái giám sát cao độ." : "Chào mừng bạn quay trở lại làm việc.")
+        </p>
+    </div>
+    <div class="text-end bg-white p-3 rounded-4 shadow-sm">
+        <h3 class="fw-bold text-primary mb-0" id="clock">00:00:00</h3>
+        <small class="text-muted fw-semibold">@DateTime.Now.ToString("dddd, dd/MM/yyyy")</small>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-3">
+        <a href="/HumanResources/Attendance" class="text-decoration-none">
+            <div class="card shadow-sm rounded-4 p-3 h-100 hover-card">
+                <div class="d-flex align-items-center">
+                    <div class="stat-icon bg-warning bg-opacity-10 rounded-circle me-3 text-warning">
+                        <i class="bi bi-fingerprint fs-3"></i>
+                    </div>
+                    <div>
+                        <small class="text-muted fw-bold text-uppercase" style="font-size: 0.65rem;">Lịch sử công</small>
+                        <h5 class="fw-bold m-0 text-dark">Chấm công</h5>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    @if (isAdminOrAccountant)
+    {
+        <div class="col-md-3">
+            <a href="/HumanResources/SystemLog" class="text-decoration-none">
+                <div class="card shadow-sm rounded-4 p-3 h-100 hover-card border-start border-info border-4">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon bg-info bg-opacity-10 rounded-circle me-3 text-info">
+                            <i class="bi bi-shield-lock-fill fs-3"></i>
+                        </div>
+                        <div>
+                            <small class="text-muted fw-bold text-uppercase" style="font-size: 0.65rem;">Bảo mật Zero Trust</small>
+                            <h5 class="fw-bold m-0 text-dark">Nhật ký truy vết</h5>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-3">
+            <a href="/HumanResources/EmployeeList" class="text-decoration-none">
+                <div class="card shadow-sm rounded-4 p-3 h-100 hover-card border-0">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon rounded-circle me-3 d-flex align-items-center justify-content-center text-primary"
+                             style="width: 56px; height: 56px; background-color: rgba(79, 70, 229, 0.12); min-width: 56px;">
+                            <i class="bi bi-people-fill fs-3"></i>
+                        </div>
+                        <div>
+                            <small class="text-muted fw-bold text-uppercase d-block" style="font-size: 0.65rem; letter-spacing: 0.5px;">Nhân sự hệ thống</small>
+                            <h5 class="fw-bold m-0 text-dark">@ViewBag.TotalEmp Thành viên</h5>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="col-md-3">
+            <a href="/Payroll/MyPayslip" class="text-decoration-none">
+                <div class="card shadow-sm rounded-4 p-3 h-100 hover-card border-start border-primary border-4 border-0">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon rounded-circle me-3 d-flex align-items-center justify-content-center text-primary"
+                             style="width: 56px; height: 56px; background-color: rgba(79, 70, 229, 0.12); min-width: 56px;">
+                            <i class="bi bi-wallet2 fs-3"></i>
+                        </div>
+                        <div>
+                            <small class="text-muted fw-bold text-uppercase d-block" style="font-size: 0.65rem; letter-spacing: 0.5px;">Thu nhập tháng này</small>
+                            <h5 class="fw-bold m-0 text-dark">Phiếu lương</h5>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+
+    <div class="col-md-3">
+        <a href="/HumanResources/LeaveRequests" class="text-decoration-none">
+            <div class="card shadow-sm rounded-4 p-3 h-100 hover-card">
+                <div class="d-flex align-items-center">
+                    <div class="stat-icon bg-success bg-opacity-10 rounded-circle me-3 text-success">
+                        <i class="bi bi-calendar2-check-fill fs-3"></i>
+                    </div>
+                    <div>
+                        <small class="text-muted fw-bold text-uppercase" style="font-size: 0.65rem;">Nghỉ phép & Công tác</small>
+                        <h5 class="fw-bold m-0 text-dark">Đơn từ</h5>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+            @if (isAdminOrAccountant)
+            {
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="fw-bold m-0 text-dark"><i class="bi bi-bar-chart-line me-2 text-primary"></i>Tình Hình Nhân Sự (7 ngày)</h5>
+                    <span class="badge bg-light text-primary border border-primary-subtle rounded-pill px-3">Live Monitor</span>
+                </div>
+                <div style="height: 320px;"><canvas id="attendanceChart"></canvas></div>
+            }
+            else
+            {
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="fw-bold m-0 text-dark"><i class="bi bi-activity me-2 text-primary"></i>Hoạt động cá nhân tháng @DateTime.Now.Month</h5>
+                </div>
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="p-4 rounded-4 border bg-light text-center">
+                            <h2 class="fw-bold text-primary mb-1">@ViewBag.WorkingToday</h2>
+                            <small class="text-muted text-uppercase fw-bold">Ngày công thực tế</small>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-4 rounded-4 border bg-light text-center">
+                            <h2 class="fw-bold text-danger mb-1">@ViewBag.PendingLeaves</h2>
+                            <small class="text-muted text-uppercase fw-bold">Đơn đang chờ duyệt</small>
+                        </div>
+                    </div>
+                    <div class="col-12 mt-3">
+                        <p class="small text-muted"><i class="bi bi-info-circle me-1"></i> Lưu ý: Dữ liệu được cập nhật dựa trên lịch sử chấm công hằng ngày của bạn.</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 text-white h-100 glass-gradient p-2">
+            <div class="card-body p-4 d-flex flex-column justify-content-between">
+                <div>
+                    <h5 class="fw-bold mb-1"><i class="bi bi-lightning-charge-fill me-2"></i>Thao tác nhanh</h5>
+                    <p class="opacity-75 small">Xác thực vị trí và thực hiện chấm công.</p>
+                </div>
+
+                <div class="d-grid gap-3">
+                    <form action="/HumanResources/CheckIn" method="post">
+                        @Html.AntiForgeryToken()
+                        <button class="btn btn-light w-100 py-3 fw-bold text-primary shadow-sm rounded-3 hover-card">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>CHẤM CÔNG VÀO
+                        </button>
+                    </form>
+                    <form action="/HumanResources/CheckOut" method="post">
+                        @Html.AntiForgeryToken()
+                        <button class="btn btn-outline-light w-100 py-3 fw-bold border-2 rounded-3 hover-card">
+                            <i class="bi bi-box-arrow-left me-2"></i>CHẤM CÔNG RA
+                        </button>
+                    </form>
+                    @if (isAdminOrAccountant)
+                    {
+                        <a href="/Payroll/Index" class="btn btn-white bg-white bg-opacity-25 border-0 text-white w-100 py-2 rounded-3 mt-2">
+                            <i class="bi bi-calculator me-2"></i>Quản lý bảng lương
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script nonce="@(Context.Items["CspNonce"])">
+    // Đồng hồ
+    setInterval(() => {
+        const clock = document.getElementById('clock');
+        if(clock) clock.innerText = new Date().toLocaleTimeString('vi-VN');
+    }, 1000);
+
+    // Xử lý biểu đồ chỉ khi là Quản lý
+    @if (isAdminOrAccountant)
+    {
+            <text>
+            const chartData = @Json.Serialize(ViewBag.ChartData ?? new List<int>());
+            const chartLabels = @Json.Serialize(ViewBag.ChartLabels ?? new List<string>());
+
+            if (document.getElementById('attendanceChart')) {
+                const ctx = document.getElementById('attendanceChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: chartLabels,
+                        datasets: [{
+                            label: 'Nhân viên có mặt',
+                            data: chartData,
+                            backgroundColor: 'rgba(79, 70, 229, 0.8)',
+                            hoverBackgroundColor: '#4f46e5',
+                            borderRadius: 8,
+                            barThickness: 25
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: '#f3f4f6' } },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                });
+            }
+            </text>
+    }
+</script>
