@@ -13,8 +13,10 @@ A Human Resource Management (HRM) system developed to manage employee data and p
 - ASP.NET Core
 - Entity Framework
 - SQL Server
+  
+Role: Designed database, implemented backend logic, payroll workflow, and report export.
 
-## 📷 Demo
+## 📷 Screenshots
 <img width="1776" height="907" alt="Screenshot 2026-03-23 185740" src="https://github.com/user-attachments/assets/032c6019-0ef2-443f-8813-9b5c2a68d1f6" />
 <img width="1908" height="908" alt="Screenshot 2026-04-09 140444" src="https://github.com/user-attachments/assets/ad1c9fb7-4b99-44c3-a81e-8b0b8d2666d7" />
 <img width="1891" height="910" alt="Screenshot 2026-04-09 140234" src="https://github.com/user-attachments/assets/7af103c6-5f2a-4994-bced-a696d871f743" />
